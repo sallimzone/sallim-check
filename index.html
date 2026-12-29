@@ -1,0 +1,2082 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="복지·채무·체납의 경계선에서 지금 내 위치를 스스로 점검하고 공식 기관에 물어볼 순서를 정리하는 참고용 셀프 점검 도구">
+<title>살림·빚·복지 체크</title>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="살림·빚·복지 체크">
+<meta property="og:description" content="빚·압류·수급 경계선에서 먼저 물어볼 곳을 확인하는 참고용 셀프 점검 (민간 제작)">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:#f3f5f8}
+body{
+  margin:0;background:#f3f5f8;color:#17202b;
+  font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word;
+  -webkit-tap-highlight-color:transparent;
+}
+h1,h2,h3,h4,p,ul,ol,fieldset,legend{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+button{font:inherit;color:inherit}
+a{color:#1d4f91}
+.inner{max-width:480px;margin:0 auto}
+
+/* header */
+.site-head{background:#fff;border-bottom:1px solid #d8dee7}
+.site-head .inner{padding:14px 16px 10px}
+.site-title{font-size:20px;font-weight:900;letter-spacing:-.01em;line-height:1.3}
+.site-sub{font-size:14px;color:#4b5768;margin-top:2px}
+.site-sub strong{color:#a34100;font-weight:800}
+.privacy{font-size:14px;color:#4b5768;margin-top:4px;line-height:1.45}
+
+/* tabs */
+.tabbar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #d8dee7}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tab{
+  min-height:48px;border:0;background:none;font-size:16px;font-weight:500;color:#4b5768;
+  border-bottom:4px solid transparent;cursor:pointer;padding:0 2px;white-space:nowrap;
+}
+.tab[aria-selected="true"]{color:#1d4f91;font-weight:900;border-bottom-color:#1d4f91}
+.tab:focus-visible{outline:2px solid #17365f;outline-offset:-2px}
+
+/* panels */
+.main{padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel{display:none;flex-direction:column;gap:14px}
+.panel.active{display:flex}
+.q-title{font-size:22px;line-height:1.4;font-weight:900;letter-spacing:-.01em;margin:2px 0 0}
+.urgent{background:#fff0e0;border:2px solid #a34100;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.urgent .u-title{font-size:16px;font-weight:900;color:#8a3700}
+.urgent p{font-size:16px;line-height:1.55}
+.btn-urgent{
+  min-height:48px;display:flex;align-items:center;justify-content:center;background:#8a3700;color:#fff;
+  border-radius:10px;font-weight:900;font-size:16px;text-decoration:none;margin-top:2px;
+}
+.safe-note{font-size:14px;color:#4b5768;line-height:1.5}
+
+/* big option buttons */
+.bigopts{display:grid;gap:10px}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bopt{position:relative;display:flex}
+.bopt input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.bopt>span{
+  width:100%;min-height:56px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  padding:10px 14px;background:#fff;border:2px solid #c3ccd8;border-radius:14px;
+  font-size:16px;font-weight:700;line-height:1.35;color:#17202b;text-align:left;cursor:pointer;
+}
+.bopt>span small{font-size:14px;font-weight:500;color:#4b5768}
+.bopt input:checked + span{background:#1d4f91;border-color:#1d4f91;color:#fff}
+.bopt input:checked + span small{color:#e6eefb}
+.bopt input:focus-visible + span{outline:2px solid #17365f;outline-offset:2px}
+.bopt.span2{grid-column:1 / -1}
+.bopt.span2>span{align-items:center;text-align:center}
+
+/* fields & chips */
+.field{display:flex;flex-direction:column;gap:8px}
+.q{font-size:16px;font-weight:800;line-height:1.4}
+.hint{font-size:14px;color:#4b5768;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-flex}
+.chip input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.chip>span{
+  min-height:48px;display:inline-flex;align-items:center;justify-content:center;
+  padding:8px 14px;border:2px solid #c3ccd8;border-radius:12px;background:#fff;
+  font-size:16px;font-weight:600;line-height:1.3;color:#17202b;text-align:left;cursor:pointer;
+}
+.chip input:checked + span{background:#1d4f91;border-color:#1d4f91;color:#fff}
+.chip input:focus-visible + span{outline:2px solid #17365f;outline-offset:2px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg2 .chip{display:flex}
+.seg2 .chip>span{width:100%;justify-content:center}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.grid4 .chip{display:flex}
+.grid4 .chip>span{width:100%;padding:8px 4px;justify-content:center}
+.grid2.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid2.chips .chip{display:flex}
+.grid2.chips .chip>span{width:100%;justify-content:center}
+
+/* inputs */
+.num-row{display:flex;flex-direction:column;gap:6px}
+.num-row label{font-size:16px;font-weight:800}
+.num-box{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #7b8798;border-radius:10px;padding:0 14px;min-height:56px}
+.num-box:focus-within{border-color:#1d4f91}
+.num-box input{
+  appearance:none;-webkit-appearance:none;border:0;background:transparent;width:100%;min-width:0;padding:10px 0;
+  font:inherit;font-size:24px;font-weight:800;color:#17202b;text-align:right;outline:0;
+}
+.num-box.sm{min-height:52px}
+.num-box.sm input{font-size:20px}
+.num-box input::placeholder{color:#9aa0a8;font-weight:500}
+.num-box input::-webkit-outer-spin-button,.num-box input::-webkit-inner-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.num-box .unit{font-size:15px;color:#4b5768;white-space:nowrap;flex:none}
+.note{font-size:14px;color:#4b5768;line-height:1.5}
+.quick{display:flex;flex-wrap:wrap;gap:8px}
+.qbtn{min-height:48px;border:2px solid #c3ccd8;border-radius:12px;background:#fff;font-size:14px;font-weight:700;padding:8px 12px;cursor:pointer}
+.qbtn:active{background:#eef2f8}
+
+/* cards */
+.card{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card .k{font-size:16px;font-weight:900}
+.card p{font-size:16px;line-height:1.55}
+.list{display:flex;flex-direction:column;gap:8px}
+.list li{position:relative;padding-left:16px;font-size:16px;line-height:1.55}
+.list li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#4b5768}
+
+/* result */
+.result{display:flex;flex-direction:column;gap:12px}
+.result:empty{display:none}
+.conclusion{background:#17365f;color:#fff;border-radius:16px;padding:18px 16px;display:flex;flex-direction:column;gap:6px}
+.conclusion .eyebrow{font-size:14px;color:#d6e0ee;font-weight:600;line-height:1.45}
+.conclusion h2{margin:0;font-size:24px;line-height:1.4;font-weight:900;letter-spacing:-.01em}
+.conclusion .sub{font-size:16px;color:#e3eaf3;line-height:1.55}
+.telbig{
+  margin-top:6px;min-height:56px;display:flex;align-items:center;justify-content:center;
+  border-radius:12px;background:#1d4f91;color:#fff;font-size:20px;font-weight:900;text-decoration:none;letter-spacing:-.01em;
+}
+.telbig:active{background:#123a70}
+.tel-outline{
+  margin-top:2px;min-height:48px;display:flex;align-items:center;justify-content:center;
+  border:2px solid #1d4f91;border-radius:10px;color:#1d4f91;font-weight:900;font-size:16px;text-decoration:none;
+}
+a.tel-row,div.tel-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:6px 0;
+  border-bottom:1px solid #d8dee7;text-decoration:none;color:#17202b;font-size:16px;
+}
+a.tel-row:last-child,div.tel-row:last-child{border-bottom:0}
+.tel-row .num{font-weight:900;color:#1d4f91;white-space:nowrap;font-size:16px}
+.tel-row .num.plain{color:#4b5768;font-weight:600}
+.ex-main{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ex-main strong{font-size:16px;font-weight:800;line-height:1.4}
+.ex-main small{font-size:14px;color:#4b5768;line-height:1.4}
+.mini-warn{background:#fff0e0;color:#8a3700;border-radius:10px;padding:10px 12px;font-weight:700;font-size:16px;line-height:1.5}
+.caution{background:#fff0e0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.caution h3{font-size:16px;font-weight:900;color:#8a3700}
+.caution p{font-size:16px;line-height:1.55}
+
+/* tags — 가부를 빨강/초록으로 가르지 않는다: 이내=파랑, 초과·주의=주황, 중립=회색 */
+.tag{display:inline-flex;align-items:center;min-height:26px;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap}
+.tag.green,.tag.within{background:#e6eefb;color:#1d4f91}
+.tag.red,.tag.over,.tag.amber{background:#fff0e0;color:#a34100}
+.tag.neutral{background:#eef2f8;color:#4b5768}
+
+/* C benefits */
+.benefit-row{border-top:1px solid #e6eaf0;padding:12px 0;display:flex;flex-direction:column;gap:3px}
+.benefit-row:first-of-type{border-top:0;padding-top:2px}
+.br-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.br-name{font-size:16px;font-weight:900}
+.br-main{font-size:16px;font-weight:800}
+.br-main .quiet{font-weight:600;color:#4b5768;font-size:14px}
+.benefit-row.within .br-main{color:#1d4f91}
+.benefit-row.over .br-main{color:#a34100}
+.br-limit{font-size:16px;line-height:1.5}
+.br-limit strong{font-weight:900;color:#17365f}
+.assume{color:#3c4757;font-weight:600}
+.br-next{font-size:14px;color:#4b5768;line-height:1.45}
+.expect{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.expect .k{font-size:16px;font-weight:900}
+.expect .big-amt{font-size:30px;font-weight:900;color:#1d4f91;line-height:1.25}
+.expect .formula{font-size:14px;color:#4b5768}
+.expect .note{font-size:14px;color:#4b5768;line-height:1.5}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp-tbl{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+.cmp-tbl th{font-size:16px;font-weight:900;padding:4px 4px 6px;text-align:right;vertical-align:bottom;line-height:1.3}
+.cmp-tbl th small{display:block;font-size:13px;font-weight:600;color:#4b5768}
+.cmp-tbl th:first-child,.cmp-tbl td:first-child{text-align:left;white-space:nowrap;padding-left:0}
+.cmp-tbl td{padding:6px 4px;text-align:right;border-top:1px solid #e6eaf0;font-weight:800;white-space:nowrap;line-height:1.35}
+.cmp-tbl td:first-child{font-size:14px;color:#4b5768;font-weight:700}
+.cmp-tbl th.col-on,.cmp-tbl td.col-on{background:#f4f8fd}
+.cmp-tbl td.within{color:#1d4f91}
+.cmp-tbl td.over{color:#a34100}
+.br-pct{font-size:14px;font-weight:600;color:#4b5768}
+details.more-benefits{margin-top:4px}
+details.more-benefits>summary{font-size:16px;font-weight:700;color:#1d4f91}
+details.more-benefits>summary::after{color:#1d4f91}
+.nextyear{background:#eef2f8;border:2px dashed #5b6b84;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.nextyear .k{font-size:16px;font-weight:900}
+.nextyear p{font-size:16px;line-height:1.55}
+.nextyear .note{font-size:14px;color:#3c4757;line-height:1.5}
+
+/* details */
+details.more{background:#fff;border-radius:16px;padding:0 16px;display:block}
+details.more.inline{border:2px solid #d8dee7;border-radius:14px;background:#fff}
+details.more>summary{
+  list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;font-size:16px;font-weight:800;line-height:1.4;padding:10px 0;
+}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"+";font-size:22px;font-weight:500;color:#4b5768;flex:none}
+details.more[open]>summary::after{content:"–"}
+details.more>summary:focus-visible{outline:2px solid #17365f;outline-offset:2px;border-radius:8px}
+.sum-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sum-note{font-size:14px;font-weight:500;color:#4b5768;line-height:1.4}
+.more-body{padding:0 0 16px;display:flex;flex-direction:column;gap:12px}
+details.sub{border-top:1px solid #d8dee7;padding:0}
+details.more.inline details.sub{border-top:1px solid #d8dee7}
+details.sub>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px;font-weight:700;padding:8px 0}
+details.sub>summary::-webkit-details-marker{display:none}
+details.sub>summary::after{content:"+";font-size:20px;color:#4b5768}
+details.sub[open]>summary::after{content:"–"}
+.sub-body{padding:0 0 14px;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.6}
+.sub-body h4{font-size:16px;font-weight:800;margin:4px 0 0}
+.sub-body ul{display:flex;flex-direction:column;gap:6px}
+.sub-body ul li{position:relative;padding-left:13px}
+.sub-body ul li::before{content:"";position:absolute;left:0;top:.68em;width:4px;height:4px;border-radius:50%;background:#4b5768}
+.sub-body ol{counter-reset:st;display:flex;flex-direction:column;gap:6px}
+.sub-body ol li{counter-increment:st;position:relative;padding-left:24px}
+.sub-body ol li::before{content:counter(st);position:absolute;left:0;top:.12em;width:18px;height:18px;border-radius:50%;background:#eef2f8;color:#4b5768;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+
+/* v1 detail cards */
+.rcards{display:flex;flex-direction:column;gap:10px}
+.rcard{background:#eef2f8;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.rcard-title{font-size:16px;font-weight:800;line-height:1.4}
+.rcard-body{font-size:16px;line-height:1.6;display:flex;flex-direction:column;gap:6px}
+.rcard-body p{font-size:16px}
+.rcard-body ul{display:flex;flex-direction:column;gap:6px}
+.rcard-body ul li{position:relative;padding-left:13px}
+.rcard-body ul li::before{content:"";position:absolute;left:0;top:.68em;width:4px;height:4px;border-radius:50%;background:#4b5768}
+.rcard-body ol.steps{counter-reset:st;display:flex;flex-direction:column;gap:6px}
+.rcard-body ol.steps li{counter-increment:st;position:relative;padding-left:24px}
+.rcard-body ol.steps li::before{content:counter(st);position:absolute;left:0;top:.14em;width:18px;height:18px;border-radius:50%;background:#fff;color:#4b5768;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.decider{font-size:14px;color:#4b5768;line-height:1.5;margin-top:2px}
+.contact-box{border-top:1px solid #d8dee7;padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.mini-title{font-size:16px;font-weight:800}
+.contacts{display:flex;flex-direction:column;gap:0}
+.contacts li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:16px;padding:6px 0;border-bottom:1px solid #e6eaf0}
+.contacts li:last-child{border-bottom:0}
+.contacts .c-name{font-weight:600}
+.contacts .c-num{color:#4b5768;white-space:nowrap;font-weight:600}
+
+/* tables */
+.tbl-wrap{display:flex;flex-direction:column;gap:6px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45}
+.tbl th{text-align:left;font-size:13px;font-weight:700;color:#4b5768;padding:4px 4px 4px 0;vertical-align:bottom}
+.tbl td{padding:6px 4px 6px 0;vertical-align:top;border-top:1px solid #e6eaf0}
+.tbl td.num,.tbl th.num{text-align:right;white-space:nowrap}
+.tbl td:first-child{font-weight:700;white-space:nowrap;padding-right:8px}
+.tbl caption{caption-side:top;text-align:left;font-size:14px;font-weight:800;padding-bottom:4px}
+.tbl-note{font-size:14px;color:#4b5768;line-height:1.5}
+
+/* helper & breakdown */
+.helper{background:#eef2f8;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.helper .q{font-size:16px}
+.helper-out{font-size:16px;font-weight:700;line-height:1.5}
+.helper-out .quiet{font-weight:500;color:#4b5768}
+.breakdown{background:#eef2f8;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.breakdown .brow{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.breakdown .bk{color:#4b5768}
+.breakdown .bv{font-weight:700;white-space:nowrap}
+.notice-box{background:#eef2f8;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;color:#17202b;display:flex;flex-direction:column;gap:5px}
+.notice-box .nb-title{font-weight:800;font-size:15px}
+
+/* footer */
+.foot{padding:0 16px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.foot .fixed{background:#eef2f8;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55}
+.foot .meta{font-size:14px;color:#4b5768;line-height:1.5}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+@media (max-width:350px){
+  .q-title{font-size:20px}
+  .tab{font-size:15px}
+  .conclusion h2{font-size:22px}
+  .cmp-line strong{font-size:15px}
+}
+
+/* 폰 화면: 선정기준표는 가구별 2×2, 비교표는 줄바꿈 허용 */
+.cmp-tbl td{white-space:normal;word-break:keep-all}
+.cmp-tbl td:first-child{white-space:nowrap}
+@media (max-width:480px){
+  .tbl.std,.tbl.std caption,.tbl.std tbody{display:block}
+  .tbl.std thead{display:none}
+  .tbl.std tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;padding:8px 0;border-top:1px solid #e6eaf0}
+  .tbl.std td{display:flex;justify-content:space-between;gap:4px;border:0;padding:2px 0}
+  .tbl.std td:first-child{grid-column:1 / -1}
+  .tbl.std td.num::before{font-weight:600;color:#4b5768}
+  .tbl.std td:nth-child(2)::before{content:"생계"}
+  .tbl.std td:nth-child(3)::before{content:"의료"}
+  .tbl.std td:nth-child(4)::before{content:"주거"}
+  .tbl.std td:nth-child(5)::before{content:"교육"}
+}
+@media (max-width:350px){
+  .cmp-tbl,.cmp-tbl th{font-size:14px}
+  .cmp-tbl td,.cmp-tbl th{padding-left:2px;padding-right:2px}
+  .cmp-tbl td:first-child,.cmp-tbl th:first-child{padding-left:0}
+  .cmp-tbl th small{font-size:12px}
+  .cmp-tbl td:first-child{font-size:13px}
+  .tbl td:first-child{padding-right:4px}
+}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="inner">
+    <div class="site-title">살림·빚·복지 체크</div>
+    <div class="site-sub">공식 기관이 아닌 <strong>민간 제작</strong> (현장 경험 기반)</div>
+    <p class="privacy">이름·주민번호·계좌는 묻지 않습니다. 입력값은 이 브라우저 안에서만 계산되고 서버로 전송·저장되지 않습니다.</p>
+  </div>
+</header>
+
+<div class="tabbar">
+  <nav class="tabs inner" role="tablist" aria-label="점검 메뉴">
+    <button class="tab" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true" data-tab="a">① 빚 조정</button>
+    <button class="tab" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false" tabindex="-1" data-tab="b">② 압류·세금</button>
+    <button class="tab" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false" tabindex="-1" data-tab="c">③ 수급·월급</button>
+  </nav>
+</div>
+
+<main class="main inner">
+
+  <!-- ============================= TAB A ============================= -->
+  <section class="panel active" id="panel-a" role="tabpanel" aria-labelledby="tab-a">
+    <div class="urgent">
+      <div class="u-title">지급명령을 받으셨나요?</div>
+      <p>정본을 송달받은 날부터 2주 안에 이의신청해야 합니다. 송달일은 법원 사건조회에서 확인하세요.</p>
+    </div>
+
+    <h1 class="q-title">가장 오래 밀린 빚은<br>며칠째인가요?</h1>
+
+    <fieldset class="field">
+      <legend class="sr-only">연체 기간</legend>
+      <div class="bigopts grid2">
+        <label class="bopt"><input type="radio" name="a-days" value="0"><span>연체 없음</span></label>
+        <label class="bopt"><input type="radio" name="a-days" value="1-30"><span>1~30일</span></label>
+        <label class="bopt"><input type="radio" name="a-days" value="31-89"><span>31~89일</span></label>
+        <label class="bopt"><input type="radio" name="a-days" value="90"><span>90일 이상</span></label>
+        <label class="bopt span2"><input type="radio" name="a-days" value="7y"><span>7년 이상</span></label>
+        <label class="bopt span2"><input type="radio" name="a-days" value="unknown"><span><strong>잘 모르겠어요</strong><small>조회하는 곳부터 알려드려요</small></span></label>
+      </div>
+    </fieldset>
+
+    <details class="more inline" id="a-conds">
+      <summary><span class="sum-main">추가 조건 바꾸기<span class="sum-note" id="a-cond-sum"></span></span></summary>
+      <div class="more-body">
+        <fieldset class="field">
+          <legend class="q">총채무 규모</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="a-amount" value="under50"><span>5천만 원 이하</span></label>
+            <label class="chip"><input type="radio" name="a-amount" value="mid" checked><span>5천만~15억 원</span></label>
+            <label class="chip"><input type="radio" name="a-amount" value="over15"><span>15억 원 초과</span></label>
+            <label class="chip"><input type="radio" name="a-amount" value="unknown"><span>잘 모름</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend class="q">소득 유무</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="a-income" value="fixed" checked><span>고정 소득 있음</span></label>
+            <label class="chip"><input type="radio" name="a-income" value="none"><span>소득 없음·불안정</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend class="q">사업자 여부</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="a-biz" value="no" checked><span>해당 없음</span></label>
+            <label class="chip"><input type="radio" name="a-biz" value="yes"><span>개인사업자·폐업 (2020.4~2026.6 영위)</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend class="q">현재 진행 상태</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="a-status" value="before" checked><span>아직 신청 전</span></label>
+            <label class="chip"><input type="radio" name="a-status" value="progress"><span>신복위 심사·부동의·재심사 중</span></label>
+            <label class="chip"><input type="radio" name="a-status" value="pay6"><span>합의 후 성실상환 6~11개월</span></label>
+            <label class="chip"><input type="radio" name="a-status" value="pay12"><span>합의 후 성실상환 12개월 이상</span></label>
+            <label class="chip"><input type="radio" name="a-status" value="failed"><span>효력 상실(실효) 후</span></label>
+            <label class="chip"><input type="radio" name="a-status" value="court"><span>법원 개인회생·파산</span></label>
+          </div>
+        </fieldset>
+      </div>
+    </details>
+
+    <p class="safe-note">이름·주민번호·계좌는 묻지 않습니다.</p>
+
+    <section class="result" id="result-a" aria-live="polite"></section>
+
+    <details class="more refs" id="a-refs">
+      <summary>참고표 — 제도별 기준·소액대출 한도·기한</summary>
+      <div class="more-body">
+        <details class="sub">
+          <summary>제도별 기준 한눈에 보기</summary>
+          <div class="sub-body">
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>제도</th><th>연체·대상</th><th>핵심 내용</th></tr></thead>
+                <tbody>
+                  <tr><td>신속채무조정</td><td>연체 1~30일<br>연체가 없어도 최근 6개월 내 실업·무급휴직·폐업, 질병, 신용평점 하위군, 재난 등이면 예외</td><td>연체이자 감면, 약정이자율 30~50% 인하, 분할 최장 10년</td></tr>
+                  <tr><td>사전채무조정<br>(프리워크아웃)</td><td>연체 31~89일<br>(30일 이하라도 최근 1년 누적 연체 30일 이상 + 연간소득 4천만 원 이하 예외)</td><td>연체이자 감면, 약정이자율 30~70% 인하, 분할 최장 10년</td></tr>
+                  <tr><td>개인워크아웃</td><td>연체 90일 이상</td><td>연체이자·이자 감면, 원금 감면(미상각 최대 30%, 상각 20~70%). 상환기간·감면율은 공식 표기가 달라 확인 필요</td></tr>
+                  <tr><td>새출발기금</td><td>2020-04~2026-06 사업 영위 개인사업자(폐업 포함)·법인소상공인, 총채무 15억 이하</td><td>매입형(캠코)/중개형(신복위). 신청 2022-10-04~2027-12-31, 2027-01-01부터 최소 6개월 영업 요건 신설</td></tr>
+                  <tr><td>새도약기금</td><td>7년 이상 연체(2018-06-19 이전 연체 발생), 금융회사별 원금 합산 5천만 원 이하 개인 무담보</td><td>별도 신청 없이 일괄 매입 → 소각 또는 신복위 채무조정(원금 최대 80% 감면)</td></tr>
+                  <tr><td>개인회생</td><td>고정소득 있으나 소득 대비 채무 과도, 총채무 25억 원 이하(무담보 10억·담보 15억)</td><td>법원 결정, 채권자 동의 구조 아님</td></tr>
+                  <tr><td>개인파산·면책</td><td>소득활동이 어렵고 재산을 모두 처분해도 채무가 과도</td><td>법원 결정</td></tr>
+                </tbody>
+              </table>
+              <p class="tbl-note">출처: 신용회복지원협약(제4조·제10조·제15조·제17조), 새출발기금 캠코 보도자료(2026-12-23)·금융위(2026-12-22), 금융위 새도약 안내(2026-09-10 실효 채권 확대는 없음), 신복위 공식 비교표, 기준일 2026-12-29.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="sub">
+          <summary>성실상환자 소액대출 한도</summary>
+          <div class="sub-body">
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>구분</th><th>한도</th></tr></thead>
+                <tbody>
+                  <tr><td>일반 심사</td><td>최대 1,500만 원(학자금 1,000만 원 이내) · 연 4% 이내(학자금 연 2%) · 최대 5년 원리금균등</td></tr>
+                  <tr><td>비대면(모바일)<br>6~11개월</td><td>300만 원 이내</td></tr>
+                  <tr><td>비대면(모바일)<br>12개월 이상</td><td>1,000만 원 이내(기존 대출 실행금액 합산, 완제 계좌 제외)</td></tr>
+                </tbody>
+              </table>
+              <p class="tbl-note">대상: 신복위 채무조정 변제금을 6개월 이상 성실 상환 중이거나 최근 3년 안에 상환을 마친 분(법원 개인회생·금융회사 자체 조정 이용자도 같은 요건이면 포함될 수 있음). 신청일 기준 2개월 안에 신용교육원 온라인 교육을 이수하면 0.1%p 우대. 출처: 신용회복위원회 공식 안내(ccrs.or.kr), 2026-12-29 확인.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="sub">
+          <summary>부동의·재심사·합의서·실효 기한</summary>
+          <div class="sub-body">
+            <ul>
+              <li>부동의는 기각이 아닙니다. 무담보·담보 채권 각각에서 동의한 채권액이 과반이면 조정 절차가 이어지고, 과반에 못 미치면 반대 의견을 반영한 재심의안으로 다시 심사합니다.</li>
+              <li>부동의 채권자는 사유를 구체적으로 적어 회신하며, 통지 후 10일 안에 응답이 없으면 동의로 봅니다.</li>
+              <li>조정안 통지 후 <strong>14일 안</strong>에 합의서를 체결합니다(부득이한 사유가 있으면 30일 안에 추가 체결).</li>
+              <li>변제금을 <strong>3개월 이상</strong> 내지 않으면 효력이 상실되고 원래 채무로 돌아갑니다(12개월 이상 성실 이행자는 달리 정할 수 있음).</li>
+              <li>효력 상실 후 재신청은 상실일부터 <strong>3개월</strong> 뒤, 기각 후 재신청은 기각일부터 <strong>1년</strong> 제한(기각 사유를 해소하면 예외)입니다.</li>
+              <li>신청비 5만 원(접수 후 7일 내), 예납금 1회분(14일 내). 접수 다음 날부터 채권금융회사 추심이 중단됩니다.</li>
+            </ul>
+            <p class="tbl-note">출처: 신용회복지원협약 제4조·제10조·제11조·제15조, 신용회복위원회 채무조정 절차 안내(2026-12-25 확인).</p>
+          </div>
+        </details>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============================= TAB B ============================= -->
+  <section class="panel" id="panel-b" role="tabpanel" aria-labelledby="tab-b">
+    <div class="urgent">
+      <div class="u-title">오늘 쓸 생활비가 막혔나요?</div>
+      <p>긴급복지·주민센터 상담을 함께 받으세요.</p>
+      <a class="btn-urgent" href="tel:129">전화 129</a>
+    </div>
+
+    <h1 class="q-title">어떤 상황인가요?</h1>
+
+    <fieldset class="field">
+      <legend class="sr-only">상황 선택</legend>
+      <div class="bigopts grid2">
+        <label class="bopt"><input type="radio" name="b-focus" value="bank"><span>통장이 압류됐어요</span></label>
+        <label class="bopt"><input type="radio" name="b-focus" value="wage"><span>급여·환급금이 압류됐어요</span></label>
+        <label class="bopt"><input type="radio" name="b-focus" value="order"><span>지급명령을 받았어요</span></label>
+        <label class="bopt"><input type="radio" name="b-focus" value="taxdebt"><span>국세·지방세가 밀렸어요</span></label>
+        <label class="bopt"><input type="radio" name="b-focus" value="closed"><span>폐업 후 신고를 못 했어요</span></label>
+        <label class="bopt"><input type="radio" name="b-focus" value="nh"><span>건강보험료가 밀렸어요</span></label>
+        <label class="bopt span2"><input type="radio" name="b-focus" value="none" checked><span>상황을 고르지 않고 전체 안내 보기</span></label>
+      </div>
+    </fieldset>
+
+    <p class="safe-note">이름·주민번호·계좌는 묻지 않습니다.</p>
+
+    <details class="more inline" id="b-conds">
+      <summary><span class="sum-main">세부 조건 바꾸기<span class="sum-note" id="b-cond-sum"></span></span></summary>
+      <div class="more-body">
+        <fieldset class="field">
+          <legend class="q">압류 주체</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="b-who" value="unknown" checked><span>모름 (확인 전)</span></label>
+            <label class="chip"><input type="radio" name="b-who" value="tax"><span>국세 (세무서)</span></label>
+            <label class="chip"><input type="radio" name="b-who" value="local"><span>지방세 (구청)</span></label>
+            <label class="chip"><input type="radio" name="b-who" value="civil"><span>민사 (법원·채권자)</span></label>
+            <label class="chip"><input type="radio" name="b-who" value="multi"><span>여러 곳</span></label>
+            <label class="chip"><input type="radio" name="b-who" value="none"><span>압류 없음</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend class="q">생계비계좌 보유 여부</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="b-safe" value="no" checked><span>없음</span></label>
+            <label class="chip"><input type="radio" name="b-safe" value="yes"><span>이미 있음</span></label>
+            <label class="chip"><input type="radio" name="b-safe" value="unknown"><span>모름</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend class="q">기초생활수급자·차상위 여부</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="b-benefit" value="no" checked><span>해당 없음</span></label>
+            <label class="chip"><input type="radio" name="b-benefit" value="yes"><span>수급자·차상위</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend class="q">건강보험 체납 횟수</legend>
+          <p class="hint">월별 보험료의 총체납횟수 기준입니다. 이미 납부한 체납분은 빼고, 체납기간은 고려하지 않습니다.</p>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="b-nh" value="ge6"><span>6회 이상</span></label>
+            <label class="chip"><input type="radio" name="b-nh" value="lt6"><span>6회 미만</span></label>
+            <label class="chip"><input type="radio" name="b-nh" value="none"><span>체납 없음</span></label>
+            <label class="chip"><input type="radio" name="b-nh" value="unknown" checked><span>모름</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend class="q">건강보험 가입자 구분</legend>
+          <p class="hint">회사가 보수월액보험료를 체납한 직장가입자는 본인에게 귀책사유가 있을 때에 한해 피부양자까지 적용됩니다(국민건강보험법 제53조④).</p>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="b-insured" value="region" checked><span>지역가입자</span></label>
+            <label class="chip"><input type="radio" name="b-insured" value="work_nofault"><span>직장 — 회사 체납, 본인 귀책 없음</span></label>
+            <label class="chip"><input type="radio" name="b-insured" value="work_fault"><span>직장 — 본인 귀책 있음</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend class="q">시행령 제26조③ 예외 요건</legend>
+          <p class="hint">세대 소득 336만 원 미만 · 지방세법상 재산 과세표준 450만 원 미만 · 사업자등록 사업소득 없음 — 세 가지 모두 해당되는지 봅니다.</p>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="b-exc" value="no" checked><span>해당 없음</span></label>
+            <label class="chip"><input type="radio" name="b-exc" value="yes"><span>세 가지 모두 해당</span></label>
+            <label class="chip"><input type="radio" name="b-exc" value="unknown"><span>모름</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend class="q">건강보험 분할납부 상태</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="b-plan" value="before" checked><span>신청 전</span></label>
+            <label class="chip"><input type="radio" name="b-plan" value="paid1"><span>승인 후 1회 이상 납부</span></label>
+            <label class="chip"><input type="radio" name="b-plan" value="missed5"><span>승인 후 5회 이상 미납</span></label>
+          </div>
+        </fieldset>
+      </div>
+    </details>
+
+    <section class="result" id="result-b" aria-live="polite"></section>
+
+    <details class="more refs" id="b-refs">
+      <summary>참고표 — 소멸특례 7요건·상황별 첫 행동·압류방지 통장</summary>
+      <div class="more-body">
+        <details class="sub">
+          <summary>생계형 체납액 납부의무 소멸특례 7요건</summary>
+          <div class="sub-body">
+            <p>조세특례제한법 제99조의15 · 시행령 제99조의14. 대상은 2025-01-01 이전에 발생한 종합소득세·부가가치세(농어촌특별세·가산세·강제징수비 포함)이고, 지방세·그 밖의 세목·2025-01-01 이후 발생분·건강보험료는 제외됩니다.</p>
+            <ol>
+              <li>실태조사일 이전 모든 사업 폐업 + 경제적 어려움으로 납부 곤란</li>
+              <li>실태조사일 현재 소멸대상 체납액 5천만 원 이하(여러 세무서 체납은 합산)</li>
+              <li>최종 폐업연도 포함 직전 3개 과세연도 사업소득 총수입금액 평균 15억 원 미만</li>
+              <li>실태조사일 직전 5년 내 조세범처벌법에 따른 처벌·처분 없음, 관련 재판 진행 중 아님</li>
+              <li>실태조사일 현재 범칙사건 조사 진행 중 아님</li>
+              <li>과거 제99조의5 특례 적용 이력 없음</li>
+              <li>신청 기간 2026-01-01~2028-12-31</li>
+            </ol>
+            <p>“5천만 원”의 판단 시점은 실태조사일(신청서를 낸 날의 다음 날)이고, 징수 가능 재산 평가액의 140% 차감과 법정기일 전 담보채권 가산이 반영됩니다. 세무서에서 소멸대상 체납액이 얼마로 잡히는지 먼저 확인하세요. 결정은 신청일부터 6개월 안에 통지됩니다.</p>
+            <p>홈택스 경로: 증명·등록·신청 → 세금관련 신청·신고 공통분야 → 체납 관련 신청 → 생계형 체납자의 납부의무소멸 신청. 거동이 불편하거나 질병으로 입원한 경우 담당 공무원 대리 신청이 가능합니다.</p>
+          </div>
+        </details>
+
+        <details class="sub">
+          <summary>압류·세금 상황별 첫 행동</summary>
+          <div class="sub-body">
+            <ul>
+              <li><strong>통장(예금) 압류</strong> — 은행 앱·지점에서 압류기관·금액·사건번호 확인. 국세는 세무서, 지방세는 구청, 민사는 법원·채권자. 생계비계좌로 생활비 분리(기존 압류는 자동 해제 아님).</li>
+              <li><strong>급여·환급금 압류</strong> — 급여 담당자·세무서에서 압류명령 확인. 급여채권은 원칙적으로 1/2까지 압류 가능하고, 2026-02-01 이후 최초 접수 압류명령 사건부터 압류금지 최저금액이 월 250만 원(이전 185만 원)입니다. “최저금액”이라 전체 급여가 보호되는 것은 아닙니다. 국세 환급금은 체납 국세에 충당될 수 있습니다.</li>
+              <li><strong>지급명령 수령</strong> — 법원 사건조회(전자소송·나의사건검색)에서 공식 송달일 확인 → 2주 안에 이의신청(불변기간, 민사소송법 제470조). 문자·카톡 수신일은 송달일로 쓰지 않습니다. 이의신청 시 지급명령은 효력을 잃고 지급명령 신청 시점에 소가 제기된 것으로 보아 본안 소송으로 진행합니다(제472조②). 기한 안에 이의가 없으면 법원 판결과 같은 효력이 생겨 강제집행이 가능합니다.</li>
+              <li><strong>국세·지방세 체납</strong> — 홈택스·위택스·구청에서 세목·금액 확인. 종합소득세·부가가치세(2025-01-01 이전)는 소멸특례 검토, 그 밖의 세목·지방세는 분할납부·징수유예·감면 상담. 납부기한 연장·납부고지 유예는 기한 만료 3일 전까지.</li>
+              <li><strong>폐업 후 무신고</strong> — 홈택스에서 무신고 세목·기간 조회 → 기한 후 신고 상담. 폐업연도 종합소득세 신고 의무는 남습니다(다음 해 5월).</li>
+              <li><strong>국세 불복 이의신청</strong> — 처분이 있음을 안 날부터 90일(국세기본법 제61조①·제66조).</li>
+              <li><strong>국세징수권 소멸시효</strong> — 5년(5억 원 이상 10년, 가산세 제외). 독촉·교부청구·압류로 중단되므로 오래됐다고 자동으로 없어지지 않습니다.</li>
+            </ul>
+            <p class="tbl-note">출처: 국세징수법 제13~16조·제57조·제105조, 국세기본법 제27조·제28조·제61조·제66조, 민사소송법 제470조·제472조②, 조세특례제한법 제99조의15, 법무부·정책브리핑(2026-01-20 생계비계좌 2026-02-01 시행), 기준일 2026-12-29.</p>
+          </div>
+        </details>
+
+        <details class="sub">
+          <summary>압류방지 통장, 자주 헷갈리는 것</summary>
+          <div class="sub-body">
+            <ul>
+              <li>새 통장을 만들어도 기존 압류는 자동으로 풀리지 않습니다. 기존 압류는 원인 채무 정리·해제 절차로 풀어야 합니다.</li>
+              <li>생계비계좌에 월급을 다 넣어도 월 250만 원까지만 보호되고, 월 누적 입금 한도도 250만 원입니다.</li>
+              <li>생계비계좌와 일반 예금이 각각 250만 원씩 보호되는 것이 아닙니다(1인 1계좌, 중복 보호 불가).</li>
+              <li>압류된 통장에 돈이 들어온다고 전부 가져가는 것은 아니지만, 압류 금액 범위에서 지급이 제한되고 같은 채권자가 다른 계좌·급여를 추가로 압류할 수 있습니다.</li>
+              <li>행복지킴이통장은 기초생활수급자·차상위 등 정부 급여·수당 수급자용 압류방지 통장입니다. 일반 급여·알바비는 넣을 수 없습니다.</li>
+              <li>생계비계좌 개설 기관: 시중·지방·특수·인터넷은행, 저축은행, 농협·수협·신협·산림조합·새마을금고, 우체국.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============================= TAB C ============================= -->
+  <section class="panel" id="panel-c" role="tabpanel" aria-labelledby="tab-c">
+    <h1 class="q-title">월급이 얼마까지면<br>기준 안일까요?</h1>
+
+    <div class="card">
+      <fieldset class="field">
+        <legend class="q">적용 연도</legend>
+        <div class="seg2">
+          <label class="chip"><input type="radio" name="c-year" value="2026" checked><span>2026년 기준</span></label>
+          <label class="chip"><input type="radio" name="c-year" value="2027"><span>2027년 기준</span></label>
+        </div>
+        <p class="hint">2027년 신청·결정분부터 2027년 기준 적용</p>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend class="q">가구원 수</legend>
+        <div class="grid4">
+          <label class="chip"><input type="radio" name="c-size" value="1" checked><span>1인</span></label>
+          <label class="chip"><input type="radio" name="c-size" value="2"><span>2인</span></label>
+          <label class="chip"><input type="radio" name="c-size" value="3"><span>3인</span></label>
+          <label class="chip"><input type="radio" name="c-size" value="4"><span>4인</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend class="q">일하는 분 나이</legend>
+        <div class="grid2 chips">
+          <label class="chip"><input type="radio" name="c-youth" value="no" checked><span>35세 이상 등</span></label>
+          <label class="chip"><input type="radio" name="c-youth" value="yes"><span>청년 19~34세</span></label>
+        </div>
+        <p class="hint">청년(19~34세, 35세 생일이 속한 달의 전월까지)은 60만 원을 먼저 공제한 뒤 나머지의 30%를 추가 공제합니다. 그 외는 30% 공제입니다.</p>
+      </fieldset>
+
+      <div class="num-row">
+        <label for="c-earn">한 달 세전 월급 (만 원)</label>
+        <div class="num-box"><input id="c-earn" type="number" inputmode="decimal" min="0" step="any" value="100" placeholder="0"><span class="unit">만 원</span></div>
+        <p class="note">배달·플랫폼은 필요경비 뺀 금액으로 입력</p>
+      </div>
+
+      <details class="more inline" id="c-extra">
+        <summary><span class="sum-main">기타 소득·재산 넣기 (선택)<span class="sum-note" id="c-extra-sum"></span></span></summary>
+        <div class="more-body">
+          <div class="num-row">
+            <label for="c-other">월 기타 소득</label>
+            <div class="num-box sm"><input id="c-other" type="number" inputmode="decimal" min="0" step="any" value="0" placeholder="0"><span class="unit">만 원</span></div>
+            <p class="note">실업급여 등 이전소득을 포함합니다. 기타 소득에는 공제가 적용되지 않습니다.</p>
+          </div>
+          <div class="num-row">
+            <label for="c-asset">재산의 소득환산액 (월)</label>
+            <div class="num-box sm"><input id="c-asset" type="number" inputmode="decimal" min="0" step="any" value="0" placeholder="0"><span class="unit">만 원</span></div>
+            <p class="note">주거·일반·금융·자동차 재산을 월 소득으로 환산한 금액입니다. 아래 계산 도우미로 구할 수 있습니다.</p>
+          </div>
+
+          <details class="sub" id="c-helper">
+            <summary>재산 소득환산액 계산 도우미(선택)</summary>
+            <div class="sub-body">
+              <div class="helper">
+                <fieldset class="field">
+                  <legend class="q">지역 (기본재산액)</legend>
+                  <div class="chips">
+                    <label class="chip"><input type="radio" name="h-region" value="9900" checked><span>서울 9,900만</span></label>
+                    <label class="chip"><input type="radio" name="h-region" value="8000"><span>경기 8,000만</span></label>
+                    <label class="chip"><input type="radio" name="h-region" value="7700"><span>광역시·세종·창원 7,700만</span></label>
+                    <label class="chip"><input type="radio" name="h-region" value="5300"><span>그 외 5,300만</span></label>
+                  </div>
+                </fieldset>
+                <fieldset class="field">
+                  <legend class="q">재산 종류 (월 환산율)</legend>
+                  <div class="chips">
+                    <label class="chip"><input type="radio" name="h-kind" value="1.04" checked><span>주거용 1.04%</span></label>
+                    <label class="chip"><input type="radio" name="h-kind" value="4.17"><span>일반 4.17%</span></label>
+                    <label class="chip"><input type="radio" name="h-kind" value="6.26"><span>금융 6.26%</span></label>
+                  </div>
+                </fieldset>
+                <div class="num-row">
+                  <label for="h-value">재산가액</label>
+                  <div class="num-box sm"><input id="h-value" type="number" inputmode="decimal" min="0" step="any" value="0"><span class="unit">만 원</span></div>
+                </div>
+                <div class="num-row">
+                  <label for="h-debt">부채 (전세대출 등)</label>
+                  <div class="num-box sm"><input id="h-debt" type="number" inputmode="decimal" min="0" step="any" value="0"><span class="unit">만 원</span></div>
+                </div>
+                <div class="num-row">
+                  <label for="h-car">자동차 가액 (없으면 0)</label>
+                  <div class="num-box sm"><input id="h-car" type="number" inputmode="decimal" min="0" step="any" value="0"><span class="unit">만 원</span></div>
+                </div>
+                <fieldset class="field">
+                  <legend class="q">자동차 구분</legend>
+                  <p class="hint">잘 모르면 “월 100%”로 두고 주민센터에 확인하세요.</p>
+                  <div class="chips">
+                    <label class="chip"><input type="radio" name="h-carkind" value="full" checked><span>월 100% (아래에 해당 안 됨·모름)</span></label>
+                    <label class="chip"><input type="radio" name="h-carkind" value="general"><span>일반재산 4.17% 대상</span></label>
+                    <label class="chip"><input type="radio" name="h-carkind" value="excluded"><span>재산에서 제외 대상</span></label>
+                  </div>
+                </fieldset>
+                <details class="sub">
+                  <summary>자동차 구분 조건 보기 (주요 항목)</summary>
+                  <div class="sub-body">
+                    <p><strong>제외 대상</strong> (1대)</p>
+                    <ul>
+                      <li>장애의 정도가 심한 장애인 또는 상이등급 1~3급 국가유공자·보훈보상대상자인 수급(권)자 본인의 이동수단, 배기량 2,000cc 미만</li>
+                      <li>생업용: 2,000cc 미만 승용차, 11인승 이상 승합차(일부 예외 포함), 화물·특수자동차 등</li>
+                    </ul>
+                    <p><strong>일반재산 4.17% 대상</strong></p>
+                    <ul>
+                      <li>2,000cc 미만 승용차로서 연식 10년 이상 또는 가액 500만 원 미만, 또는 질병·부상·거동 곤란 가구원 때문에 소유가 불가피한 경우</li>
+                      <li>소형 이하 승합·화물차로서 연식 10년 이상 또는 가액 500만 원 미만</li>
+                      <li>6인 이상 가구 또는 자녀 2명 이상 가구의 2,500cc 미만 7인승 이상 차로서 연식 10년 이상 또는 가액 500만 원 미만</li>
+                      <li>260cc 이하 이륜차, 장애인사용자동차, 압류 등으로 처분·운행이 불가능한 차 등</li>
+                    </ul>
+                    <p class="tbl-note">출처: 보건복지부고시 제2025-204호(2026-01-01 시행) 별표 1·2. 일부만 옮긴 것이며 해당 여부는 주민센터·보장기관에서 확인하세요.</p>
+                  </div>
+                </details>
+                <div class="quick">
+                  <button type="button" class="qbtn" id="h-calc">환산액 계산</button>
+                  <button type="button" class="qbtn" id="h-apply">재산 소득환산액에 넣기</button>
+                </div>
+                <p class="helper-out" id="h-out"><span class="quiet">계산을 누르면 결과가 나옵니다.</span></p>
+                <p class="note">계산식: (재산가액 − 기본재산액 − 부채) × 월 환산율, 0원 미만은 0원. 기본재산액·부채는 주거용, 일반(4.17% 차량 포함), 금융 순서로 차감하고 월 100% 차량에서는 차감하지 않습니다. 재산 칸은 한 종류만 넣을 수 있습니다. 기본재산액·환산율은 2026년 국민기초생활보장 사업안내 기준이며 2027년은 사업안내 확인 전이라 2026년 값을 적용합니다. 자동차 구분은 직접 고른 값으로 계산하며 실제 판단은 주민센터·보장기관에서 합니다. 금융재산 특례와 생활준비금 공제도 반영하지 않았습니다(확인 필요).</p>
+              </div>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <div class="quick">
+        <button type="button" class="qbtn" data-example="youth">예시: 청년 150만 원</button>
+        <button type="button" class="qbtn" data-example="nonyouth">예시: 비청년 150만 원</button>
+      </div>
+    </div>
+
+    <p class="safe-note">이름·주민번호·계좌는 묻지 않습니다.</p>
+
+    <section class="result" id="result-c" aria-live="polite"></section>
+
+    <details class="more refs" id="c-refs">
+      <summary>참고표 — 2026·2027년 급여별 선정기준·부양의무자·신고 안내</summary>
+      <div class="more-body">
+        <details class="sub">
+          <summary>2026·2027년 급여별 선정기준 (1~4인)</summary>
+          <div class="sub-body">
+            <div class="tbl-wrap">
+              <table class="tbl std">
+                <caption id="cap-2026">2026년 (월, 원)</caption>
+                <thead><tr><th>가구</th><th class="num">생계 32%</th><th class="num">의료 40%</th><th class="num">주거 48%</th><th class="num">교육 50%</th></tr></thead>
+                <tbody>
+                  <tr><td>1인</td><td class="num">820,556</td><td class="num">1,025,695</td><td class="num">1,230,834</td><td class="num">1,282,119</td></tr>
+                  <tr><td>2인</td><td class="num">1,343,773</td><td class="num">1,679,717</td><td class="num">2,015,660</td><td class="num">2,099,646</td></tr>
+                  <tr><td>3인</td><td class="num">1,714,892</td><td class="num">2,143,614</td><td class="num">2,572,337</td><td class="num">2,679,518</td></tr>
+                  <tr><td>4인</td><td class="num">2,078,316</td><td class="num">2,597,895</td><td class="num">3,117,474</td><td class="num">3,247,369</td></tr>
+                </tbody>
+              </table>
+              <p class="tbl-note">2026년 기준 중위소득 2,564,238 / 4,199,292 / 5,359,036 / 6,494,738원. 출처: 보건복지부고시 제2025-135호(2025-08-01, 2026-01-01 시행), 보건복지부 「수급자선정기준」(2026-06-30 최종수정).</p>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl std">
+                <caption>2027년 (월, 원)</caption>
+                <thead><tr><th>가구</th><th class="num">생계 32%</th><th class="num">의료 40%</th><th class="num">주거 48%</th><th class="num">교육 50%</th></tr></thead>
+                <tbody>
+                  <tr><td>1인</td><td class="num">875,533</td><td class="num">1,094,417</td><td class="num">1,313,300</td><td class="num">1,368,021</td></tr>
+                  <tr><td>2인</td><td class="num">1,433,806</td><td class="num">1,792,258</td><td class="num">2,150,710</td><td class="num">2,240,323</td></tr>
+                  <tr><td>3인</td><td class="num">1,829,789</td><td class="num">2,287,236</td><td class="num">2,744,684</td><td class="num">2,859,046</td></tr>
+                  <tr><td>4인</td><td class="num">2,217,563</td><td class="num">2,771,954</td><td class="num">3,326,345</td><td class="num">3,464,943</td></tr>
+                </tbody>
+              </table>
+              <p class="tbl-note">출처: 보건복지부고시 제2026-157호(2026-07-29, 2027-01-01 시행 — 생계·의료), 국토교통부고시 제2026-455호(2026-08-31 — 주거), 교육부고시 제2026-21호(2026-09-18 — 교육). 2027년 기준 중위소득 1~4인: 2,736,042 / 4,480,645 / 5,718,091 / 6,929,885원.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="sub">
+          <summary>부양의무자 기준·변동 신고·전환 루트</summary>
+          <div class="sub-body">
+            <h4>부양의무자 기준</h4>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>급여</th><th>부양의무자 기준</th></tr></thead>
+                <tbody>
+                  <tr><td>생계급여</td><td>생계·주거를 달리하는 1촌 직계혈족 및 그 배우자의 연소득 1.3억 원 초과 또는 일반재산 12억 원 초과 시 제외</td></tr>
+                  <tr><td>의료급여</td><td>적용</td></tr>
+                  <tr><td>주거급여·교육급여</td><td>없음</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h4>변동 신고</h4>
+            <ul>
+              <li>소득·재산·가구 구성·거주지가 바뀌면 지체 없이 주민센터(보장기관)에 신고합니다(국민기초생활보장법 제37조).</li>
+              <li>준비물: 신분증, 사회보장급여 신청(변경)서, 급여명세서·소득금액증명원·실업급여 내역·임대차계약서 등 변동 증빙.</li>
+              <li>신청 후 30일(조사가 길어지면 60일) 안에 결과를 서면으로 통지하고, 다음 달 급여에 반영합니다.</li>
+              <li>확인조사는 매년 1회 이상 이뤄지고 금융정보 확인도 가능합니다. 과다 지급된 급여는 반환 대상이 되고, 거짓·부정한 방법으로 받으면 보장비용 징수·처벌 규정이 있습니다. 변동은 먼저 신고하는 것이 환수·불이익을 줄이는 길입니다.</li>
+            </ul>
+            <h4>탈락·감액 시 전환 루트</h4>
+            <ul>
+              <li>의료급여(기준 중위 40%) · 주거급여(48%) · 교육급여(50%) · 차상위계층(50% 이하)</li>
+              <li>근로장려금·자녀장려금(국세청 126) · 긴급복지(129) · 요금 감면 · 건강보험 저소득 경감(1577-1000)</li>
+              <li>소득이 줄거나 재산을 처분했다면 다시 변동 신고·재신청</li>
+            </ul>
+            <h4>소득 종류별 반영 방식</h4>
+            <ul>
+              <li>알바·시간제·정규 취업: 근로소득(세전 월급), 기본 30% 공제(청년 60만 원+30%)</li>
+              <li>배달·플랫폼·3.3% 인적용역: 사업소득(필요경비를 뺀 소득금액)</li>
+              <li>실업급여: 이전소득으로 반영, 생계급여가 줄 수 있음</li>
+              <li>퇴직금: 일시금은 소득에서 빠지지만 통장에 남으면 금융재산으로 환산될 수 있음</li>
+              <li>자활·알바 소득 병행: 소득 종류와 공제가 섞일 수 있어 주민센터·자활센터 확인 필요</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </details>
+  </section>
+
+</main>
+
+<footer class="foot inner">
+  <p class="fixed">이 내용은 참고용 셀프 점검이며, 실제 적용 여부는 공식 기관에 확인하세요. 신용회복위원회 1600-5500 · 국세청 126 · 복지로 129 · 대한법률구조공단 132</p>
+  <p class="meta">공식 기관이 아닌 현장 경험 기반 민간 제작 · 무로그인·무광고·서버 전송 없음 · 기준일 2026-12-29 · v2</p>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 기준표 ---------- */
+  var STD = {
+    '2026': {
+      '1': {mid:2564238, saeng:820556,  uiryo:1025695, jugeo:1230834, gyoyuk:1282119},
+      '2': {mid:4199292, saeng:1343773, uiryo:1679717, jugeo:2015660, gyoyuk:2099646},
+      '3': {mid:5359036, saeng:1714892, uiryo:2143614, jugeo:2572337, gyoyuk:2679518},
+      '4': {mid:6494738, saeng:2078316, uiryo:2597895, jugeo:3117474, gyoyuk:3247369}
+    },
+    '2027': {
+      '1': {mid:2736042, saeng:875533,  uiryo:1094417, jugeo:1313300, gyoyuk:1368021},
+      '2': {mid:4480645, saeng:1433806, uiryo:1792258, jugeo:2150710, gyoyuk:2240323},
+      '3': {mid:5718091, saeng:1829789, uiryo:2287236, jugeo:2744684, gyoyuk:2859046},
+      '4': {mid:6929885, saeng:2217563, uiryo:2771954, jugeo:3326345, gyoyuk:3464943}
+    }
+  };
+  var AFTER_2027 = new Date(Date.now() + 9 * 3600000).getUTCFullYear() >= 2027;
+  var YOUTH_DEDUCT = 600000;
+  var DEDUCT_RATE = 0.30;
+
+  function fmt(n){ return Math.round(n).toLocaleString('ko-KR'); }
+  function won(n){ return fmt(n) + '원'; }
+  function val(name){
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : null;
+  }
+  function manToWon(v){
+    var n = parseFloat(v);
+    if (!isFinite(n) || n < 0) return 0;
+    return Math.round(n * 10000);
+  }
+
+  /* ---------- C 계산 (순수 함수) ---------- */
+  function evalEarnWon(earn, youth){
+    if (youth) return Math.round(Math.max(0, earn - YOUTH_DEDUCT) * (1 - DEDUCT_RATE));
+    return Math.round(earn * (1 - DEDUCT_RATE));
+  }
+  function computeC(input){
+    var year = String(input.year);
+    var size = String(input.size);
+    var youth = !!input.youth;
+    var std = STD[year][size];
+    var earn = Math.max(0, Math.round(Number(input.earn) || 0));
+    var other = Math.max(0, Math.round(Number(input.other) || 0));
+    var asset = Math.max(0, Math.round(Number(input.asset) || 0));
+
+    var evalEarn = evalEarnWon(earn, youth);
+    var deduct = earn - evalEarn;
+    var incomeEval = evalEarn + other;
+    var recognized = incomeEval + asset;
+
+    var defs = [
+      {key:'saeng', name:'생계급여', pct:32},
+      {key:'uiryo', name:'의료급여', pct:40},
+      {key:'jugeo', name:'주거급여', pct:48},
+      {key:'gyoyuk', name:'교육급여', pct:50}
+    ];
+    var rows = defs.map(function(d){
+      var s = std[d.key];
+      var diff = s - recognized;
+      var within = diff >= 0;
+      var extraGross = null;
+      if (within) {
+        var evalWith = function(e){ return evalEarnWon(e, youth) + other + asset; };
+        var gap = youth ? Math.max(0, YOUTH_DEDUCT - earn) : 0;
+        extraGross = Math.round(diff / (1 - DEDUCT_RATE)) + gap;
+        var guard = 0;
+        while (evalWith(earn + extraGross) <= s && guard < 50) { extraGross++; guard++; }
+        guard = 0;
+        while (extraGross > 0 && evalWith(earn + extraGross - 1) > s && guard < 50) { extraGross--; guard++; }
+      }
+      return {
+        key: d.key, name: d.name, pct: d.pct, std: s,
+        within: within, amount: Math.abs(diff), extraGross: extraGross
+      };
+    });
+
+    return {
+      year: year, size: size, youth: youth,
+      std: std, earn: earn, other: other, asset: asset,
+      evalEarn: evalEarn, deduct: deduct, incomeEval: incomeEval,
+      recognized: recognized, rows: rows,
+      saengBooster: Math.max(0, std.saeng - recognized)
+    };
+  }
+
+  /* 현재 입력(기타소득·재산 포함)에서 기준 이내로 남는 최대 세전 월급. 불가능하면 null */
+  function maxEarnFor(stdVal, youth, other, asset){
+    var m = stdVal - other - asset;
+    if (m < 0) return null;
+    var lo = 0, hi = 100000000;
+    while (lo < hi) {
+      var mid = Math.ceil((lo + hi) / 2);
+      if (evalEarnWon(mid, youth) <= m) lo = mid; else hi = mid - 1;
+    }
+    return lo;
+  }
+
+  /* ---------- 결과 HTML 도우미 ---------- */
+  function tag(text, tone){
+    return '<span class="tag ' + tone + '">' + text + '</span>';
+  }
+  function rcard(tagHtml, title, bodyHtml, decider){
+    return '<article class="rcard">' +
+      (tagHtml || '') +
+      '<h3 class="rcard-title">' + title + '</h3>' +
+      '<div class="rcard-body">' + bodyHtml + '</div>' +
+      (decider ? '<p class="decider">' + decider + '</p>' : '') +
+      '</article>';
+  }
+  function contactsBox(title, list){
+    return '<div class="contact-box"><h3 class="mini-title">' + title + '</h3><ul class="contacts">' +
+      list.map(function(c){
+        return '<li><span class="c-name">' + c[0] + '</span><span class="c-num">' + c[1] + '</span></li>';
+      }).join('') +
+      '</ul></div>';
+  }
+  function listHtml(items){
+    return '<ul class="list">' + items.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>';
+  }
+  function conclusionHtml(eyebrow, headline, sub){
+    return '<section class="conclusion">' +
+      (eyebrow ? '<div class="eyebrow">' + eyebrow + '</div>' : '') +
+      '<h2>' + headline + '</h2>' +
+      (sub ? '<p class="sub">' + sub + '</p>' : '') +
+      '</section>';
+  }
+  function actionCard(text, tel, telLabel){
+    return '<section class="card action">' +
+      '<h3 class="k">지금 할 일</h3>' +
+      '<p>' + text + '</p>' +
+      (tel ? '<a class="telbig" href="tel:' + tel + '">' + (telLabel || ('전화 ' + tel)) + '</a>' : '') +
+      '</section>';
+  }
+  function extrasCard(list){
+    return '<section class="card"><h3 class="k">함께 검토할 수 있는 제도</h3>' +
+      list.map(function(x){
+        var inner = '<span class="ex-main"><strong>' + x.name + '</strong>' + (x.sub ? '<small>' + x.sub + '</small>' : '') + '</span>' +
+          (x.tel ? '<span class="num">' + (x.label || x.tel) + '</span>' : '');
+        return x.tel
+          ? '<a class="tel-row" href="tel:' + x.tel + '">' + inner + '</a>'
+          : '<div class="tel-row">' + inner + '</div>';
+      }).join('') +
+      '</section>';
+  }
+  function detailMore(cards, contactsTitle, contacts){
+    return '<details class="more"><summary>자세한 내용 — 선택 조건 전체 정리</summary><div class="more-body">' +
+      '<div class="rcards">' + cards.join('') + '</div>' +
+      contactsBox(contactsTitle, contacts) +
+      '</div></details>';
+  }
+
+  /* ---------- TAB A ---------- */
+  var A_DAYS_LABEL = {'0':'연체 없음','1-30':'1~30일','31-89':'31~89일','90':'90일 이상','7y':'7년 이상','unknown':'연체 기간 모름'};
+  var A_AMOUNT_LABEL = {under50:'5천만 원 이하', mid:'5천만~15억 원', over15:'15억 원 초과', unknown:'채무 규모 모름'};
+  var A_INCOME_LABEL = {fixed:'고정 소득 있음', none:'소득 없음·불안정'};
+  var A_BIZ_LABEL = {no:'사업자 아님', yes:'개인사업자·폐업'};
+  var A_STATUS_LABEL = {before:'아직 신청 전', progress:'심사·부동의·재심사 중', pay6:'성실상환 6~11개월', pay12:'성실상환 12개월 이상', failed:'효력 상실 후', court:'법원 개인회생·파산'};
+
+  var A_CONTACTS = [
+    ['신용회복위원회', '1600-5500 · 1375'],
+    ['새출발기금', '1660-1378'],
+    ['새도약기금', '1660-0705'],
+    ['서민금융콜센터', '1397'],
+    ['대한법률구조공단', '132'],
+    ['금융감독원(사칭·불법사금융 신고)', '1332']
+  ];
+  var A_CAUTION_AGENCY = '성공보수나 대행 수수료를 요구하면 공식 창구가 아닙니다. 금융감독원 1332에 신고할 수 있습니다.';
+
+  function buildA(v){
+    var days = v.days, amount = v.amount, income = v.income, biz = v.biz, status = v.status;
+    var cards = [];
+    var decision = '최종 결정: 신용회복위원회 심의위원회·채권금융회사 동의';
+    var sum = {eyebrow:'', headline:'', sub:'', action:'', tel:'', telLabel:'', points:[], checks:[], extras:[], caution:''};
+
+    if (status === 'progress') {
+      cards.push(rcard(tag('참고', 'neutral'), '진행 중 — “재신청” 대신 재심사·상담',
+        '<ul>' +
+        '<li>진행 중인 사안은 새로 재신청하지 말고 신용회복위원회 사이버상담의 “나의 지원정보”에서 단계를 확인한 뒤 <strong>1600-5500</strong>로 상담하세요.</li>' +
+        '<li>같은 사안을 재신청하면 중복 접수·반려 위험이 있습니다.</li>' +
+        '</ul>', decision));
+      cards.push(rcard(tag('핵심', 'neutral'), '부동의 ≠ 기각 — 과반 기준과 재심사',
+        '<ul>' +
+        '<li>무담보·담보 채권 <strong>각각</strong>에서 동의한 채권액이 과반이면 조정 절차가 이어집니다(채권자 수 기준이 아님).</li>' +
+        '<li>과반에 못 미치면 반대 채권자의 의견을 반영한 재심의안으로 다시 심사합니다.</li>' +
+        '<li>부동의한 채권자는 사유를 구체적으로 적어 회신하며, 통지 후 <strong>10일</strong> 안에 응답이 없으면 동의로 봅니다.</li>' +
+        '</ul>'));
+      cards.push(rcard(tag('다음 행동', 'neutral'), '현재 단계별로 할 일',
+        '<ul>' +
+        '<li><strong>1차 부동의</strong>: 통지서에서 부동의 사유·반대 채권자·금액을 확인하고, 내 무담보·담보 채무에서 그 채권자의 비중을 계산해 상담하세요.</li>' +
+        '<li><strong>재심사 중</strong>: 추가로 낼 자료가 있는지 1600-5500로 확인하세요.</li>' +
+        '<li><strong>2차 부동의(기각)</strong>: 기각일부터 1년 재신청 제한(기각 사유를 해소하면 예외). 대안으로 관할 법원 개인회생·파산 상담(132).</li>' +
+        '</ul>'));
+      cards.push(rcard(tag('주의', 'amber'), '진행 중에는 한 곳에 먼저 갚지 않기',
+        '<p>조정이 진행되는 동안 채권자 한 곳에 임의로 먼저 갚지 마세요. 소송·분쟁 중이면 신청 배제 사유가 될 수 있어 상담이 필요합니다.</p>'));
+
+      sum.eyebrow = '심사·부동의·재심사 중';
+      sum.headline = '진행 중이에요 —<br>새로 신청하지 말고 단계부터 확인하세요';
+      sum.sub = '진행 중인 사안은 재신청 대신 재심사·상담으로 이어집니다. 최종 결정은 신용회복위원회입니다.';
+      sum.action = '사이버상담 ‘나의 지원정보’에서 단계를 확인한 뒤 1600-5500에 전화해 재심사·추가 제출 자료를 상담하세요.';
+      sum.tel = '1600-5500';
+      sum.points = [
+        '진행 중인 사안은 새로 재신청하지 말고 사이버상담 “나의 지원정보”에서 단계 확인',
+        '부동의는 기각이 아닙니다 — 무담보·담보 채권 각각 과반이면 조정이 이어집니다',
+        '부동의 채권자는 통지 후 10일 안에 응답이 없으면 동의로 봅니다'
+      ];
+      sum.checks = [
+        '1차 부동의면 통지서에서 부동의 사유·반대 채권자·금액 확인',
+        '재심사 중이면 추가로 낼 자료가 있는지 1600-5500에 확인',
+        '2차 부동의(기각)면 기각일부터 1년 재신청 제한(사유 해소 시 예외) — 대안은 법원 132'
+      ];
+      sum.caution = '조정이 진행되는 동안 채권자 한 곳에 임의로 먼저 갚지 마세요. 소송·분쟁 중이면 신청 배제 사유가 될 수 있습니다.';
+      sum.extras = [{name:'대한법률구조공단 — 개인회생·파산 상담', sub:'법원 절차 상담', tel:'132', label:'132'}];
+
+    } else if (status === 'pay6' || status === 'pay12') {
+      var is12 = status === 'pay12';
+      var range = is12 ? '12개월 이상' : '6~11개월';
+      cards.push(rcard(tag('가능성 있음', 'green'), '성실상환자 소액대출 — ' + range + ' 구간',
+        '<ul>' +
+        '<li><strong>대상</strong>: 신용회복위원회 채무조정 변제금을 6개월 이상 성실 상환 중이거나 최근 3년 안에 상환을 마친 분. 법원 개인회생·금융회사 자체 채무조정 이용자도 같은 기간 요건을 갖추면 포함될 수 있습니다(상담 확인).</li>' +
+        '<li><strong>일반 심사</strong>: 최대 1,500만 원(학자금 1,000만 원 이내), 연 4% 이내(학자금 연 2%), 최대 5년 원리금균등분할. 실제 한도는 심사에 따라 달라집니다.</li>' +
+        '<li><strong>비대면(모바일)</strong>: 6~11개월 구간 300만 원 이내, 12개월 이상 1,000만 원 이내(기존 대출 실행금액 합산, 완제 계좌 제외). 지금 구간(' + range + ')에서는 비대면 한도 ' + (is12 ? '1,000만 원 이내' : '300만 원 이내') + '.</li>' +
+        '<li><strong>지부 심사 주의</strong>: 모바일에서 안 된다고 지부에서도 되는 것은 아닙니다. 최근 6개월 신규채무, 연체정보, 상환여력 부족·재산 과다, 신규채무 과다가 있으면 지부에서도 심사에 걸릴 수 있습니다. 개인회생·금융회사 자체 조정 이용자는 모바일 진행이 제한될 수 있어 먼저 상담하세요.</li>' +
+        '<li><strong>우대</strong>: 신청일 기준 2개월 안에 신용교육원 온라인 교육을 이수하면 0.1%p 우대금리.</li>' +
+        '</ul>', '결정: 신용회복위원회 심사'));
+      cards.push(rcard(tag('참고', 'neutral'), '변제 이행 관리 — 3개월 미이행이면 실효',
+        '<ul>' +
+        '<li>변제금을 <strong>3개월 이상</strong> 내지 않으면 효력이 상실되고 원래 채무로 돌아갑니다(12개월 이상 성실 이행자는 달리 정할 수 있음).</li>' +
+        '<li>어려워지면 미납을 쌓기 전에 재조정(상환유예 등)을 상담하세요.</li>' +
+        '<li>소득·재산·주소·연락처가 바뀌면 위원회에 알리세요.</li>' +
+        '</ul>'));
+
+      sum.eyebrow = '합의 후 성실상환 ' + range;
+      sum.headline = '성실상환 소액대출을<br>확인해 보세요';
+      sum.sub = '지금 구간(' + range + ')의 비대면(모바일) 한도는 ' + (is12 ? '1,000만 원 이내' : '300만 원 이내') + '입니다. 일반 심사는 최대 1,500만 원이고, 결정은 신용회복위원회 심사입니다.';
+      sum.action = '신용회복위원회 1600-5500에 전화해 대상 여부와 신청 가능 한도를 확인하세요.';
+      sum.tel = '1600-5500';
+      sum.points = [
+        '<strong>대상</strong>: 채무조정 변제금을 6개월 이상 성실 상환 중이거나 최근 3년 안에 상환을 마친 분',
+        '<strong>일반 심사</strong>: 최대 1,500만 원(학자금 1,000만 원 이내) · 연 4% 이내(학자금 연 2%) · 최대 5년 원리금균등',
+        '<strong>비대면(모바일)</strong>: 6~11개월 300만 원 이내 · 12개월 이상 1,000만 원 이내'
+      ];
+      sum.checks = [
+        '최근 6개월 신규채무·연체정보·상환여력 부족·재산 과다·신규채무 과다가 있으면 지부 심사에서도 걸릴 수 있음',
+        '신청일 기준 2개월 안에 신용교육원 온라인 교육을 이수하면 0.1%p 우대',
+        '변제금을 3개월 이상 내지 않으면 효력이 상실되고 원래 채무로 돌아감'
+      ];
+      sum.caution = A_CAUTION_AGENCY;
+
+    } else if (status === 'failed') {
+      cards.push(rcard(tag('참고', 'neutral'), '효력 상실(실효) 후 — 3개월 뒤 재신청 가능',
+        '<ul>' +
+        '<li>효력 상실일부터 <strong>3개월</strong>이 지나야 재신청할 수 있습니다(기각 후 1년 제한과 다름).</li>' +
+        '<li>커뮤니티에서 말하는 “개인워크 폐지”는 실효(효력 상실)로 해석합니다. 진행 중인데 새로 재신청하면 중복·반려 위험이 있어 상담 후 진행하세요.</li>' +
+        '<li>과반 이상 채권자가 남아 있는지 등 재신청 유리 여부는 <strong>1600-5500</strong> 상담으로 확인하세요.</li>' +
+        '</ul>'));
+      cards.push(rcard(tag('주의', 'amber'), '원래 채무가 되살아난 상태',
+        '<p>실효되면 합의 전 채무로 돌아가 추심·압류가 다시 진행될 수 있습니다. 추심·압류 대응은 <strong>압류·세금·건보</strong> 탭에서 확인하세요. 소득·재산이 달라졌다면 재조정(상환유예 등)을 상담하세요.</p>'));
+      cards.push(rcard(tag('대안', 'neutral'), '법원 개인회생·개인파산',
+        '<p>고정소득이 있어도 소득 대비 채무가 과도하면 개인회생(총채무 25억 원 이하), 소득활동이 어렵고 재산을 모두 처분해도 과도하면 개인파산·면책을 검토합니다. 대한법률구조공단 <strong>132</strong>·관할 법원 상담.</p>',
+        '결정: 법원'));
+
+      sum.eyebrow = '효력 상실(실효) 후';
+      sum.headline = '효력 상실 후예요 —<br>3개월 뒤 재신청할 수 있어요';
+      sum.sub = '실효되면 합의 전 채무로 돌아갑니다. 재신청 가능 여부는 신용회복위원회 상담으로 확인하세요.';
+      sum.action = '1600-5500에 전화해 재신청 가능 시점과 남은 채권자를 확인하세요.';
+      sum.tel = '1600-5500';
+      sum.points = [
+        '효력 상실일부터 <strong>3개월</strong>이 지나야 재신청할 수 있습니다(기각 후 1년 제한과 다름)',
+        '실효되면 합의 전 채무로 돌아가 추심·압류가 다시 진행될 수 있습니다',
+        '고정소득이 있어도 소득 대비 채무가 과도하면 개인회생(총채무 25억 원 이하·무담보 10억·담보 15억 원)을 검토합니다'
+      ];
+      sum.checks = [
+        '진행 중인 사안이라면 새로 재신청하지 말고 사이버상담 “나의 지원정보”에서 단계 확인',
+        '과반 이상 채권자가 남아 있는지 1600-5500 상담으로 확인',
+        '추심·압류 대응은 ② 압류·세금 탭에서 확인'
+      ];
+      sum.caution = A_CAUTION_AGENCY;
+      sum.extras = [{name:'대한법률구조공단 — 개인회생·파산 상담', sub:'법원 절차 상담', tel:'132', label:'132'}];
+
+    } else if (status === 'court') {
+      cards.push(rcard(tag('참고', 'neutral'), '제도별 검토 방향',
+        '<ul>' +
+        '<li><strong>개인회생</strong>: 고정소득은 있으나 소득 대비 채무가 과도. 총채무 25억 원 이하(무담보 10억·담보 15억 원). 법원 결정으로 채권자 동의 구조가 아닙니다.</li>' +
+        '<li><strong>개인파산·면책</strong>: 소득활동이 어렵고 재산을 모두 처분해도 채무가 과도. 법원 결정.</li>' +
+        '<li><strong>신용회복위원회 채무조정 병행</strong>: 가능 여부와 시점은 상담 필요. 소송·분쟁 중이면 배제 사유가 될 수 있습니다(1600-5500).</li>' +
+        '</ul>', '결정: 법원'));
+      cards.push(rcard(tag('확인 필요', 'amber'), '지급명령을 받았다면 2주 기한부터',
+        '<p>지급명령 정본의 송달일은 문자·카톡 수신일이 아니라 <strong>법원 사건조회(전자소송·나의사건검색)</strong>의 공식 송달일로 확인합니다. 송달일부터 2주(불변기간) 안에 이의신청을 검토하세요(민사소송법 제470조, 132 상담).</p>'));
+
+      sum.eyebrow = '법원 개인회생·파산';
+      sum.headline = '법원 절차예요 —<br>개인회생·파산은 132 상담';
+      sum.sub = '개인회생·개인파산은 법원이 결정합니다. 채권자 동의 구조가 아닙니다.';
+      sum.action = '대한법률구조공단 132에 전화해 개인회생과 개인파산 중 맞는 절차를 확인하세요.';
+      sum.tel = '132';
+      sum.points = [
+        '<strong>개인회생</strong>: 고정소득은 있으나 소득 대비 채무가 과도, 총채무 25억 원 이하(무담보 10억·담보 15억 원)',
+        '<strong>개인파산·면책</strong>: 소득활동이 어렵고 재산을 모두 처분해도 채무가 과도',
+        '지급명령 정본을 받았다면 공식 송달일부터 2주 안에 이의신청을 검토합니다(민사소송법 제470조)'
+      ];
+      sum.checks = [
+        '지급명령 송달일은 문자·카톡 수신일이 아니라 법원 사건조회(전자소송·나의사건검색)의 공식 송달일',
+        '신용회복위원회 채무조정 병행 가능 여부와 시점은 1600-5500 상담',
+        '소송·분쟁 중이면 신청 배제 사유가 될 수 있음'
+      ];
+      sum.caution = A_CAUTION_AGENCY;
+
+    } else {
+      /* 아직 신청 전 */
+      var commonChecks = [
+        '총채무 15억 원 이하(담보 10억·무담보 5억 원 이하)',
+        '최근 6개월 신규채무 원금이 원금총액의 30% 미만',
+        '협약 외 채무 원금이 원금총액의 20% 미만',
+        '효력 상실 후 3개월·기각 후 1년이 지났는지, 소송·분쟁·재산 도피·부도정보 해당 여부 — 하나라도 걸리면 상담으로 예외 가능 여부 확인'
+      ];
+      var dayPrefix = days === '0' ? '연체 없음' : (days === 'unknown' ? '연체 기간 모름' : A_DAYS_LABEL[days] + ' 연체');
+      var eyebrow = dayPrefix + ' · ' + A_AMOUNT_LABEL[amount] + ' · ' + A_INCOME_LABEL[income];
+      sum.eyebrow = eyebrow;
+      sum.caution = '접수 후에는 채권자 한 곳에 임의로 먼저 갚지 마세요. ' + A_CAUTION_AGENCY;
+
+      if (amount === 'over15') {
+        cards.push(rcard(tag('확인 필요', 'amber'), '총채무 15억 원 초과 — 위원회 조정 한도 밖일 수 있음',
+          '<p>신용회복위원회 채무조정은 총채무 15억 원 이하(담보 10억·무담보 5억 원 이하)가 기준입니다. 이를 넘으면 개인회생(총채무 25억 원 이하: 무담보 10억·담보 15억 원)이나 개인파산을 검토하게 됩니다. 대한법률구조공단 132 또는 관할 법원에서 상담하세요.</p>',
+          '결정: 법원'));
+        sum.headline = '총채무 15억 원 초과 —<br>법원 절차를 확인하세요';
+        sum.sub = '신용회복위원회 채무조정은 총채무 15억 원 이하(담보 10억·무담보 5억 원 이하)가 기준입니다. 결정은 법원입니다.';
+        sum.action = '대한법률구조공단 132에 전화해 개인회생(총채무 25억 원 이하) 또는 개인파산을 상담하세요.';
+        sum.tel = '132';
+        sum.points = [
+          '<strong>개인회생</strong>: 총채무 25억 원 이하(무담보 10억·담보 15억 원)',
+          '<strong>개인파산·면책</strong>: 소득활동이 어렵고 재산을 모두 처분해도 채무가 과도',
+          '총채무 15억 원 초과는 신용회복위원회 조정 한도 밖일 수 있습니다'
+        ];
+        sum.checks = [
+          '한국신용정보원·파인에서 채권자별 원금과 연체일 확인',
+          '담보·무담보 채무를 나눠 금액 정리',
+          '소득 유무에 따라 개인회생·개인파산 검토 방향이 달라짐'
+        ];
+      } else if (days === 'unknown') {
+        cards.push(rcard(tag('확인 필요', 'amber'), '연체 일수를 모른다면 조회부터',
+          '<ul>' +
+          '<li><strong>조회처</strong>: 한국신용정보원 ‘내 신용정보’ · 금융감독원 파인 · 대출 약정서·독촉장·통지서에서 채권자별 원금과 연체 시작일을 확인하세요.</li>' +
+          '<li>연체 기간별 검토 제도: 연체 없음·1~30일 신속채무조정 / 31~89일 사전채무조정 / 90일 이상 개인워크아웃 / 7년 이상(2018-06-19 이전 발생)·5천만 원 이하 무담보 새도약기금.</li>' +
+          '<li>금액을 모르면 서민금융콜센터 1397·신용회복위원회 1600-5500에 상담하세요.</li>' +
+          '</ul>', '결정: 신용회복위원회 심의위원회·채권금융회사 동의'));
+        sum.headline = '연체 일수를 먼저<br>확인해 보세요';
+        sum.sub = '연체 일수에 따라 검토할 제도가 달라집니다. 조회하는 곳부터 알려드려요.';
+        sum.action = '대출 약정서·독촉장·통지서의 연체 시작일을 확인하고, 모르면 서민금융콜센터 1397에 전화해 물어보세요.';
+        sum.tel = '1397';
+        sum.points = [
+          '연체 없음·1~30일 → 신속채무조정',
+          '31~89일 → 사전채무조정(프리워크아웃)',
+          '90일 이상 → 개인워크아웃(채무조정)',
+          '7년 이상(2018-06-19 이전 연체 발생)·5천만 원 이하 무담보 → 새도약기금'
+        ];
+        sum.checks = [
+          '한국신용정보원 ‘내 신용정보’·금융감독원 파인에서 연체 정보 확인',
+          '대출 약정서·독촉장·통지서에서 채권자별 원금과 연체 시작일 확인',
+          '금액을 모르면 1397 또는 1600-5500 상담'
+        ];
+      } else {
+        if (days === '0') {
+          cards.push(rcard(tag('가능성 있음', 'green'), '신속채무조정 — 연체가 없어도 예외 사유가 있으면 검토',
+            '<ul>' +
+            '<li>연체가 없거나 30일 이하일 때, 최근 6개월 안에 실업·무급휴직·폐업, 질병, 신용평점 하위군, 재난 등이 있었다면 신속채무조정을 검토해 볼 수 있습니다.</li>' +
+            '<li>연체이자 감면, 약정이자율 30~50% 인하, 분할 상환(최장 10년) 구조입니다.</li>' +
+            '</ul>', decision));
+          sum.headline = '신속채무조정을<br>확인해 보세요';
+          sum.sub = '연체가 없어도 최근 6개월 안에 실업·무급휴직·폐업·질병·신용평점 하위군·재난 등이 있었다면 검토해 볼 수 있습니다.';
+          sum.action = '신용회복위원회 1600-5500에 전화해 예외 사유에 해당하는지 확인하세요.';
+          sum.tel = '1600-5500';
+          sum.points = [
+            '연체가 없거나 30일 이하일 때, 최근 6개월 안에 실업·무급휴직·폐업, 질병, 신용평점 하위군, 재난 등이 있었다면 검토 가능',
+            '연체이자 감면, 약정이자율 30~50% 인하, 분할 상환(최장 10년)',
+            '부동의는 기각이 아닙니다 — 무담보·담보 채권 각각 과반이면 조정이 이어집니다'
+          ];
+          sum.checks = commonChecks;
+        } else if (days === '1-30') {
+          cards.push(rcard(tag('가능성 있음', 'green'), '신속채무조정 검토',
+            '<ul>' +
+            '<li><strong>대상 구간</strong>: 연체 1~30일.</li>' +
+            '<li>연체이자 감면, 약정이자율 30~50% 인하, 분할 최장 10년.</li>' +
+            '<li>연체가 없어도 최근 6개월 안에 실업·무급휴직·폐업, 질병, 신용평점 하위군, 재난 등이면 예외로 검토될 수 있습니다.</li>' +
+            '</ul>', decision));
+          sum.headline = '신속채무조정을<br>확인해 보세요';
+          sum.sub = '연체 1~30일 구간은 신속채무조정 검토 구간입니다. 결정은 신용회복위원회입니다.';
+          sum.action = '신용회복위원회 1600-5500에 전화해 연체 일수와 신청 가능 여부를 확인하세요.';
+          sum.tel = '1600-5500';
+          sum.points = [
+            '<strong>대상 구간</strong>: 연체 1~30일',
+            '연체이자 감면, 약정이자율 30~50% 인하, 분할 최장 10년',
+            '연체가 없어도 최근 6개월 안에 실업·무급휴직·폐업·질병·신용평점 하위군·재난 등이면 예외로 검토될 수 있음'
+          ];
+          sum.checks = commonChecks;
+        } else if (days === '31-89') {
+          cards.push(rcard(tag('가능성 있음', 'green'), '사전채무조정(프리워크아웃) 검토',
+            '<ul>' +
+            '<li><strong>대상 구간</strong>: 연체 31~89일.</li>' +
+            '<li>연체이자 감면, 약정이자율 30~70% 인하, 분할 최장 10년.</li>' +
+            '<li>30일 이하라도 최근 1년 누적 연체 30일 이상 + 연간소득 4천만 원 이하이면 예외로 검토될 수 있습니다.</li>' +
+            '</ul>', decision));
+          sum.headline = '사전채무조정(프리워크아웃)을<br>먼저 확인해 보세요';
+          sum.sub = '연체 31~89일 구간은 사전채무조정(프리워크아웃) 검토 구간입니다. 결정은 신용회복위원회입니다.';
+          sum.action = '신용회복위원회 1600-5500에 전화해 내 연체 일수와 신청 가능 여부를 확인하세요.';
+          sum.tel = '1600-5500';
+          sum.points = [
+            '<strong>대상 구간</strong>: 연체 31~89일',
+            '연체이자 감면, 약정이자율 30~70% 인하, 분할 최장 10년',
+            '30일 이하라도 최근 1년 누적 연체 30일 이상 + 연간소득 4천만 원 이하이면 예외로 검토될 수 있음'
+          ];
+          sum.checks = commonChecks;
+        } else {
+          cards.push(rcard(tag('가능성 있음', 'green'), '개인워크아웃(채무조정) 검토',
+            '<ul>' +
+            '<li><strong>대상 구간</strong>: 연체 90일 이상.</li>' +
+            '<li>연체이자·이자 감면, 원금 감면(미상각 최대 30%, 상각 20~70%). 상환기간·감면율은 공식 표기가 달라 공식 창구에서 확인하세요.</li>' +
+            '<li>부동의는 기각이 아닙니다. 무담보·담보 채권 각각에서 동의한 채권액이 과반이면 조정이 이어지고, 못 미치면 재심사로 갑니다.</li>' +
+            '</ul>', decision));
+          sum.headline = '개인워크아웃(채무조정)을<br>검토해 보세요';
+          sum.sub = days === '7y'
+            ? '연체 90일 이상이면 개인워크아웃(채무조정) 검토 구간입니다. 7년 이상 장기연체라면 새도약기금 해당 여부도 함께 확인하세요.'
+            : '연체 90일 이상이면 개인워크아웃(채무조정) 검토 구간입니다. 결정은 신용회복위원회입니다.';
+          sum.action = '신용회복위원회 1600-5500에 전화해 채무조정 가능 여부를 확인하세요.';
+          sum.tel = '1600-5500';
+          sum.points = [
+            '<strong>대상 구간</strong>: 연체 90일 이상',
+            '연체이자·이자 감면, 원금 감면(미상각 최대 30%, 상각 20~70%) — 상환기간·감면율은 공식 창구에서 확인',
+            '부동의는 기각이 아닙니다 — 무담보·담보 채권 각각 과반이면 조정이 이어지고, 못 미치면 재심사로 갑니다'
+          ];
+          sum.checks = commonChecks;
+        }
+
+        if (days === '7y') {
+          cards.push(rcard(tag('가능성 있음', 'green'), '새도약기금 — 장기연체 소액 무담보 채권',
+            '<ul>' +
+            '<li><strong>대상</strong>: 7년 이상 연체(2018-06-19 이전 연체 발생), 금융회사별 원금 합산 5천만 원 이하 개인(개인사업자 포함) 무담보 채권.</li>' +
+            '<li>별도 신청 없이 금융회사가 보유한 채권을 기금이 일괄 매입한 뒤, 소각(중위 60% 이하 + 생계형 재산 외 없음 등) 또는 신용회복위원회 채무조정(원금 최대 80% 감면)으로 갑니다.</li>' +
+            '<li>실효 채권까지 확대된 바는 없습니다. 내 채권 매입 여부는 newleap.or.kr·1660-0705에서 확인하세요.</li>' +
+            '</ul>', '결정: 새도약기금·신용회복위원회 심사'));
+          sum.headline = '새도약기금 매입 여부를<br>먼저 확인해 보세요';
+          sum.sub = '7년 이상 연체·금융회사별 원금 5천만 원 이하 개인 무담보 채권이 기준입니다. 매입·감면 여부는 새도약기금·신용회복위원회 심사로 정해집니다.';
+          sum.action = '새도약기금 1660-0705에 전화해 내 채권이 매입 대상인지 확인하세요.';
+          sum.tel = '1660-0705';
+          sum.points = [
+            '<strong>대상</strong>: 7년 이상 연체(2018-06-19 이전 연체 발생), 금융회사별 원금 합산 5천만 원 이하 개인(개인사업자 포함) 무담보 채권',
+            '별도 신청 없이 금융회사가 보유한 채권을 기금이 일괄 매입한 뒤, 소각 또는 신용회복위원회 채무조정(원금 최대 80% 감면)으로 진행',
+            '실효 채권까지 확대된 바는 없음 — 내 채권 매입 여부는 newleap.or.kr·1660-0705에서 확인'
+          ];
+          sum.checks = [
+            '7년 이상 연체(2018-06-19 이전 연체 발생)인지 확인',
+            '금융회사별 원금 합산 5천만 원 이하 개인(개인사업자 포함) 무담보 채권인지 확인',
+            '실효 채권까지 확대된 바는 없음 — 매입 여부는 newleap.or.kr·1660-0705에서 확인',
+            '대상이 아니면 개인워크아웃(채무조정)을 신용회복위원회 1600-5500에 상담'
+          ];
+        }
+
+        if (biz === 'yes') {
+          cards.push(rcard(tag('가능성 있음', 'green'), '새출발기금 — 개인사업자·폐업 사업자',
+            '<ul>' +
+            '<li><strong>대상</strong>: 2020-04~2026-06 사업을 영위한 개인사업자(폐업자 포함)·법인소상공인 부실(우려) 차주, 총채무 15억 이하(담보 10억·무담보 5억).</li>' +
+            '<li><strong>신청</strong> 2022-10-04~2027-12-31. 2027-01-01부터 최소 6개월 이상 사업영위 요건이 새로 붙습니다(휴·폐업 기간 제외, 코로나19 직접 피해자·2026년 말까지 중개형 접수 후 실효로 매입형 전환 차주는 예외 — 1660-1378 확인).</li>' +
+            '<li>매입형(캠코)·중개형(신복위). 신청 6개월 안에 신규대출이 30%를 넘으면 심사에서 제외될 수 있습니다.</li>' +
+            '</ul>', '결정: 캠코·신용회복위원회 심사'));
+        }
+
+        if (amount !== 'over15' && income === 'fixed' && amount !== 'unknown') {
+          cards.push(rcard(tag('대안', 'neutral'), '개인회생 검토 — 고정소득이 있으나 채무가 과도할 때',
+            '<p>총채무 25억 원 이하(무담보 10억·담보 15억 원)이면 검토해 볼 수 있습니다. 법원이 결정하며 채권자 동의 구조가 아닙니다. 대한법률구조공단 132·관할 법원.</p>',
+            '결정: 법원'));
+        }
+        if (amount !== 'over15' && income === 'none' && amount !== 'unknown') {
+          cards.push(rcard(tag('대안', 'neutral'), '개인파산·면책 검토 — 소득활동이 어려울 때',
+            '<p>소득활동이 어렵고 재산을 모두 처분해도 채무가 과도하면 검토해 볼 수 있습니다. 법원이 결정합니다. 대한법률구조공단 132·관할 법원.</p>',
+            '결정: 법원'));
+        }
+        if (amount === 'unknown') {
+          cards.push(rcard(tag('확인 필요', 'amber'), '금액을 모른다면 조회부터',
+            '<p>한국신용정보원·금융감독원 파인, 대출 약정서·독촉장·통지서에서 채권자별 원금과 연체일을 확인한 뒤 다시 정리하세요. 금액을 가정해 제도를 정하지 않습니다.</p>'));
+        }
+
+        cards.push(rcard(tag('공통 점검', 'neutral'), '신청 전에 확인할 것',
+          '<ul>' +
+          '<li>총채무 15억 원 이하(담보 10억·무담보 5억 원 이하)</li>' +
+          '<li>최근 6개월 신규채무 원금이 원금총액의 30% 미만</li>' +
+          '<li>협약 외 채무 원금이 원금총액의 20% 미만</li>' +
+          '<li>효력 상실 후 3개월·기각 후 1년이 지났는지, 소송·분쟁·재산 도피·부도정보 해당 여부</li>' +
+          '<li>하나라도 걸리면 “상담으로 예외 가능 여부 확인”이 필요합니다 — 1600-5500.</li>' +
+          '</ul>'));
+        cards.push(rcard(tag('주의', 'amber'), '신청 비용·유료 대행 주의',
+          '<ul>' +
+          '<li>신청비 5만 원(접수 후 7일 안), 예납금 1회분(14일 안). 접수 다음 날부터 채권금융회사 추심이 중단됩니다.</li>' +
+          '<li>접수 후에는 채권자 한 곳에 임의로 먼저 갚지 마세요.</li>' +
+          '<li>유료 대행이나 성공보수를 요구하는 곳은 공식 창구가 아닙니다. 불법사금융·사칭은 금융감독원 1332에 신고하세요. 신청은 본인이 직접 합니다.</li>' +
+          '</ul>'));
+
+        /* 함께 검토할 수 있는 제도 (요약 상단 카드) */
+        if (biz === 'yes') {
+          sum.extras.push({name:'새출발기금 — 개인사업자·폐업 사업자', sub:'2020-04~2026-06 사업 영위 · 신청 2022-10-04~2027-12-31', tel:'1660-1378', label:'1660-1378'});
+        }
+        if (amount !== 'over15' && amount !== 'unknown' && income === 'fixed' && !(days === '7y' && amount === 'under50')) {
+          sum.extras.push({name:'개인회생 — 고정소득이 있으나 채무가 과도할 때', sub:'총채무 25억 원 이하(무담보 10억·담보 15억)', tel:'132', label:'132'});
+        }
+        if (amount !== 'over15' && amount !== 'unknown' && income === 'none') {
+          sum.extras.push({name:'개인파산·면책 — 소득활동이 어려울 때', sub:'재산을 모두 처분해도 채무가 과도할 때', tel:'132', label:'132'});
+        }
+        if (amount === 'unknown') {
+          sum.extras.push({name:'채무 규모 조회 — 한국신용정보원·파인', sub:'약정서·독촉장·통지서에서 채권자별 원금 확인', tel:'1397', label:'1397'});
+        }
+      }
+    }
+
+    sum.cards = cards;
+    return sum;
+  }
+
+  function renderA(){
+    var v = {days: val('a-days'), amount: val('a-amount'), income: val('a-income'), biz: val('a-biz'), status: val('a-status')};
+    var sumEl = document.getElementById('a-cond-sum');
+    if (sumEl) sumEl.textContent = A_AMOUNT_LABEL[v.amount] + ' · ' + A_INCOME_LABEL[v.income] + ' · ' + A_BIZ_LABEL[v.biz] + ' · ' + A_STATUS_LABEL[v.status];
+    if (!v.days && v.status === 'before') {
+      document.getElementById('result-a').innerHTML = '<section class="card"><p>위에서 연체 기간을 고르면 지금 할 일을 알려드려요. 모르면 “잘 모르겠어요”를 누르세요.</p></section>';
+      return;
+    }
+    var r = buildA(v);
+
+    var html = conclusionHtml(r.eyebrow, r.headline, r.sub) +
+      actionCard(r.action, r.tel, r.telLabel) +
+      '<section class="card"><h3 class="k">이런 내용이에요</h3>' + listHtml(r.points) + '</section>' +
+      (r.checks && r.checks.length ? '<section class="card"><h3 class="k">전화 전에 확인할 것</h3>' + listHtml(r.checks) + '</section>' : '') +
+      (r.extras && r.extras.length ? extrasCard(r.extras) : '') +
+      detailMore(r.cards, '공식 상담 창구', A_CONTACTS) +
+      (r.caution ? '<section class="caution"><h3>주의</h3><p>' + r.caution + '</p></section>' : '');
+    document.getElementById('result-a').innerHTML = html;
+  }
+
+  /* ---------- TAB B ---------- */
+  var B_WHO_LABEL = {tax:'국세', local:'지방세', civil:'민사', multi:'여러 곳', none:'압류 없음', unknown:'압류 주체 미확인'};
+  var B_SAFE_LABEL = {no:'생계비계좌 없음', yes:'생계비계좌 있음', unknown:'생계비계좌 모름'};
+  var B_BENEFIT_LABEL = {no:'수급 아님', yes:'수급자·차상위'};
+  var B_NH_LABEL = {ge6:'건보 6회 이상', lt6:'건보 6회 미만', none:'건보 체납 없음', unknown:'건보 횟수 모름'};
+  var B_INSURED_LABEL = {region:'지역', work_nofault:'직장(귀책 없음)', work_fault:'직장(귀책 있음)'};
+  var B_EXC_LABEL = {no:'예외 아님', yes:'예외 해당', unknown:'예외 모름'};
+  var B_PLAN_LABEL = {before:'분할납부 전', paid1:'분할납부 1회 이상 납부', missed5:'분할납부 5회 이상 미납'};
+
+  var B_CONTACTS = [
+    ['대한법률구조공단', '132'],
+    ['국세청(홈택스)', '126'],
+    ['국민건강보험공단', '1577-1000'],
+    ['복지로(주민센터)', '129'],
+    ['신용회복위원회', '1600-5500'],
+    ['금융감독원(사칭·스미싱 신고)', '1332']
+  ];
+
+  function buildNH(v){
+    var nh = v.nh, insured = v.insured, exc = v.exc, plan = v.plan;
+    var o = {headline:'', sub:'', points:[], checks:[], tagText:'', tagTone:'neutral'};
+
+    if (nh === 'none') {
+      o.headline = '건강보험 체납 없음';
+      o.sub = '건강보험 체납이 없다면 급여제한 문제는 없습니다. 납부기한을 넘긴 보험료가 생기면 아래 기준을 확인하세요.';
+      o.points = ['납부기한을 넘긴 보험료가 생기면 월별 총체납횟수를 공단 1577-1000에서 확인하세요.',
+        '총체납횟수 6회 미만이면 급여제한 대상이 아닙니다(이미 낸 체납분 제외).'];
+      o.checks = ['공단 1577-1000에서 체납·급여제한 여부 확인'];
+      o.tagText = '체납 없음'; o.tagTone = 'neutral';
+    } else if (nh === 'lt6') {
+      o.headline = '건강보험 6회 미만 —<br>급여제한 대상 아님(원칙)';
+      o.sub = '월별 보험료의 총체납횟수(이미 납부된 체납분 제외, 체납기간은 고려하지 않음)가 6회 미만이면 급여제한 대상이 아닙니다(국민건강보험법 제53조③ 단서·시행령 제26조②).';
+      o.points = [insured === 'work_fault'
+        ? '본인 귀책사유가 있는 직장가입자로 선택하셨습니다. 6회 미만이라도 적용될 수 있어 공단 1577-1000 확인이 필요합니다.'
+        : insured === 'work_nofault'
+          ? '회사 체납에 본인 귀책사유가 없는 직장가입자라면 급여제한 대상이 아닐 가능성이 있습니다 — 공단 1577-1000에서 급여제한 통지 여부를 확인하세요.'
+          : '직장가입자로 회사가 보수월액보험료를 체납한 경우에는 본인에게 귀책사유가 있을 때에 한해 피부양자까지 적용됩니다(제53조④).',
+        '체납기간 1개월 이상 요건과 총체납횟수 6회 기준은 별개입니다.'];
+      o.checks = ['공단 1577-1000에서 급여제한 통지 여부 확인',
+        insured === 'work_nofault' ? '회사 체납·본인 귀책사유 여부 확인(제53조④)' : '직장가입자면 회사 체납·본인 귀책사유 확인(제53조④)'];
+      o.tagText = '6회 미만'; o.tagTone = 'within';
+    } else if (nh === 'unknown') {
+      o.headline = '건강보험 체납 —<br>총체납횟수부터 확인';
+      o.sub = '공단 1577-1000에서 월별 보험료의 총체납횟수(이미 납부한 체납분 제외)와 급여제한 통지 여부를 먼저 확인하세요.';
+      o.points = ['6회 미만이면 급여제한 대상이 아닙니다(제53조③ 단서·시행령 제26조②).',
+        '6회 이상이면 분할납부 승인 후 1회 이상 납부로 보험급여를 받을 수 있습니다(제53조⑤).',
+        insured === 'work_nofault' ? '회사가 보수월액보험료를 체납한 직장가입자는 본인에게 귀책사유가 있을 때에 한해 적용됩니다(제53조④).' : '직장가입자면 회사 체납·본인 귀책사유 여부도 함께 확인하세요(제53조④).'];
+      o.checks = ['공단 1577-1000에서 총체납횟수·급여제한 통지 여부 확인', '직장가입자면 회사 체납·본인 귀책사유 확인(제53조④)'];
+      o.tagText = '확인 필요'; o.tagTone = 'over';
+    } else {
+      o.headline = '건강보험 6회 이상 —<br>분할납부 승인 후 1회 이상 납부';
+      o.sub = '6회 이상 체납이면 공단 1577-1000에 국민건강보험법 제82조에 따른 분할납부를 승인받고, 승인된 보험료를 1회 이상 내면 보험급여를 받을 수 있습니다(제53조⑤).';
+      var APPLY = '분할납부 승인 전이라면 먼저 공단 1577-1000에 승인을 신청하고, 승인된 금액을 1회 이상 내세요.';
+      var cond = insured === 'work_nofault' ? '회사가 보수월액보험료를 체납한 직장가입자는 본인에게 귀책사유가 있을 때에 한해 적용됩니다(제53조④).'
+        : insured === 'work_fault' ? '본인 귀책사유가 있는 직장가입자입니다 — 피부양자까지 적용될 수 있습니다(제53조④).' : '';
+      var excText = exc === 'yes' ? '시행령 제26조③ 기준(세대 소득 336만 원 미만 · 지방세법상 재산 과세표준 450만 원 미만 · 사업자등록 사업소득 없음)에 모두 해당한다면 예외가 될 수 있습니다 — 공단 확인.'
+        : exc === 'unknown' ? '시행령 제26조③ 예외(세대 소득 336만 원 미만 · 재산 과세표준 450만 원 미만 · 사업자등록 사업소득 없음)에 해당하는지 모르면 공단에 함께 확인하세요.' : '';
+      o.points = [
+        plan === 'missed5' ? '주의 — 정당한 사유 없이 5회(승인 횟수가 5회 미만이면 그 횟수) 이상 미납하면 보험급여에서 제외될 수 있습니다. 공단 1577-1000 상담.'
+          : plan === 'paid1' ? '승인분을 1회 이상 냈다면 보험급여를 받을 수 있습니다. 다만 정당한 사유 없이 5회(승인 횟수가 5회 미만이면 그 횟수) 이상 미납하면 제외됩니다(제53조⑤).'
+          : '정당한 사유 없이 5회(승인 횟수가 5회 미만이면 그 횟수) 이상 미납하면 보험급여에서 제외될 수 있습니다.',
+        cond, excText,
+        plan === 'before' && exc !== 'yes' && insured !== 'work_nofault' ? APPLY : '',
+        plan === 'before' ? '급여제한기간에 받은 급여는 통지일부터 2개월이 지난 날이 속한 달의 납부기한 안에 완납하거나 분할납부 승인분을 1회 이상 내면 인정됩니다(제53조⑥).' : ''
+      ].filter(Boolean);
+      if (exc === 'yes' || insured === 'work_nofault') {
+        o.headline = (exc === 'yes' ? '시행령 예외에 해당할 수 있어요' : '회사 체납·본인 귀책 없음') + ' —<br>급여제한 대상인지 공단 확인 먼저';
+        o.sub = exc === 'yes'
+          ? '시행령 제26조③ 기준에 모두 해당하면 급여제한에서 제외될 수 있습니다. 분할납부를 정하기 전에 공단 1577-1000에 확인하세요.'
+          : '회사가 보수월액보험료를 체납한 경우에는 본인에게 귀책사유가 있을 때에 한해 급여제한이 적용됩니다(제53조④). 공단 1577-1000에 먼저 확인하세요.';
+      }
+      o.checks = ['정당한 사유 없이 5회(승인 횟수가 5회 미만이면 그 횟수) 이상 미납 시 제외',
+        '급여제한기간 기지급분: 통지일부터 2개월이 지난 날이 속한 달의 납부기한 내 완납·1회 납부 시 인정(제53조⑥)',
+        '응급진료는 받을 수 있으나 보험 적용 여부와 비용은 별개 — 의료급여·긴급복지 의료지원 129'];
+      o.tagText = exc === 'yes' || insured === 'work_nofault' ? '공단 확인 먼저' : '6회 이상'; o.tagTone = 'over';
+    }
+    return o;
+  }
+
+  function buildB(v){
+    var focus = v.focus, who = v.who, safe = v.safe, benefit = v.benefit, nh = v.nh, insured = v.insured, exc = v.exc, plan = v.plan;
+    var cards = [];
+    var sum = {eyebrow:'', headline:'', sub:'', action:'', tel:'', telLabel:'', points:[], extras:[], caution:''};
+    var nhS = buildNH(v);
+
+    /* --- 상황(focus)별 결론 --- */
+    if (focus === 'bank') {
+      cards.push(rcard(tag('통장 압류', 'neutral'), '통장 압류 — 압류기관·사건번호·금액·압류일 확인',
+        '<ul>' +
+        '<li>거래 은행 앱·지점에 압류기관, 사건번호, 금액, 압류일을 확인하세요.</li>' +
+        '<li>압류기관별 연락처: 국세 → 세무서(126), 지방세 → 구청 세무과, 민사 → 법원·채권자(132).</li>' +
+        '<li>새 통장을 만들어도 기존 압류는 자동으로 해제되지 않습니다. 생계비계좌로 생활비를 분리하세요.</li>' +
+        '</ul>', '결정: 압류기관'));
+      sum.eyebrow = '통장 압류';
+      sum.headline = '먼저 은행에서<br>누가 압류했는지 확인하세요';
+      sum.sub = '압류기관을 알면 연락할 곳과 해제 절차가 달라집니다. 압류기관·사건번호·금액·압류일 4가지를 물어보세요.';
+      sum.action = '거래 은행 앱·지점에 압류기관·사건번호·금액·압류일을 확인한 뒤, 국세는 126 · 민사는 132로 상담하세요.';
+      sum.tel = '132';
+      sum.telLabel = '전화 132 (법률구조 상담)';
+      sum.points = [
+        '은행에 물어볼 4가지: 압류기관 · 사건번호 · 금액 · 압류일',
+        '생계비계좌(2026-02-01 시행): 1인 1계좌, 월 250만 원까지 압류금지. 월 누적 입금 한도 250만 원',
+        '생계비계좌와 일반 예금이 각각 250만 원씩 보호되는 것은 아닙니다(1인 1계좌, 중복 보호 불가)'
+      ];
+      sum.extras = [{name:'국세청(홈택스) — 국세 압류', sub:'국세 → 세무서 징세과', tel:'126', label:'126'},
+        {name:'신용회복위원회 — 채무조정·압류 해제 상담', sub:'협약 금융회사 급여압류 해제 절차', tel:'1600-5500', label:'1600-5500'}];
+
+    } else if (focus === 'wage') {
+      sum.eyebrow = '급여·환급금 압류';
+      sum.headline = '급여 압류 — 최저금액<br>월 250만 원(2026-02-01부터)';
+      sum.sub = '급여채권은 원칙적으로 1/2까지 압류할 수 있습니다. 250만 원은 “최저금액”이라 전체 급여가 보호되는 것은 아닙니다.';
+      sum.action = '급여 담당자·세무서에서 압류명령을 확인하고, 132에 전화해 대응을 상담하세요.';
+      sum.tel = '132';
+      sum.telLabel = '전화 132 (법률구조 상담)';
+      sum.points = [
+        '급여채권은 원칙적으로 1/2까지 압류할 수 있고, 2026-02-01 이후 최초 접수되는 압류명령 사건부터 압류금지 최저금액이 월 250만 원(이전 185만 원)입니다',
+        '250만 원은 “최저금액”이라 전체 급여가 보호되는 것은 아닙니다',
+        '국세 환급금은 체납 국세가 있으면 체납처분으로 압류·충당될 수 있습니다',
+        '신복위 채무조정 합의 후에는 협약 금융회사의 급여압류 해제 절차가 있습니다(전부명령 등 예외) — 상담할 때 급여압류 사실을 꼭 알리세요'
+      ];
+      sum.extras = [{name:'신용회복위원회 — 채무조정·급여압류 해제 상담', sub:'협약 금융회사 해제 절차', tel:'1600-5500', label:'1600-5500'}];
+
+    } else if (focus === 'order') {
+      cards.push(rcard(tag('지급명령', 'amber'), '지급명령 — 송달일부터 2주 안에 이의신청',
+        '<ul>' +
+        '<li>지급명령 정본의 송달일은 문자·카톡 수신일이 아니라 <strong>법원 사건조회(전자소송·나의사건검색)</strong>의 공식 송달일로 확인합니다.</li>' +
+        '<li>송달일부터 <strong>2주(불변기간)</strong> 안에 이의신청을 검토하세요(민사소송법 제470조, 132 상담).</li>' +
+        '<li>이의신청 시 지급명령은 효력을 잃고 지급명령 신청 시점에 소가 제기된 것으로 보아 본안 소송으로 진행합니다(제472조②).</li>' +
+        '<li>기한 안에 이의가 없으면 법원 판결과 같은 효력이 생겨 강제집행이 가능합니다.</li>' +
+        '</ul>', '결정: 법원'));
+      sum.eyebrow = '지급명령 수령';
+      sum.headline = '지급명령 — 송달일부터<br>2주 안에 이의신청';
+      sum.sub = '기한 안에 이의가 없으면 법원 판결과 같은 효력이 생겨 강제집행이 가능합니다.';
+      sum.action = '법원 사건조회에서 공식 송달일을 확인하고, 2주 안에 이의신청 여부를 132에 전화해 상담하세요.';
+      sum.tel = '132';
+      sum.points = [
+        '송달일은 문자·카톡 수신일이 아니라 법원 사건조회(전자소송·나의사건검색)의 공식 송달일',
+        '이의신청 기간은 송달일부터 2주(불변기간, 민사소송법 제470조)',
+        '이의신청 시 지급명령은 효력을 잃고 본안 소송으로 진행합니다(제472조②)'
+      ];
+      sum.extras = [{name:'신용회복위원회 — 채무조정 상담', sub:'소송·분쟁 중이면 배제 사유가 될 수 있음', tel:'1600-5500', label:'1600-5500'}];
+
+    } else if (focus === 'taxdebt') {
+      cards.push(rcard(tag('세금 체납', 'neutral'), '국세·지방세 체납 — 세목·금액 확인부터',
+        '<ul>' +
+        '<li>국세: 홈택스 또는 관할 세무서 징세과(국세청 126)에서 체납 세목·금액·압류 내역을 확인하세요.</li>' +
+        '<li>지방세: 위택스·구청 세무과에서 체납 세목·금액·압류 내역을 확인하세요. 지방세는 생계형 체납액 납부의무 소멸특례 대상이 아닙니다.</li>' +
+        '<li>종합소득세·부가가치세(2025-01-01 이전 발생)는 생계형 체납액 납부의무 소멸특례 요건을 확인하세요(신청 2026-01-01~2028-12-31, 결정 6개월 내).</li>' +
+        '<li>분할납부·납부기한 연장(기한 만료 3일 전까지)·납부고지·압류 해제를 상담하세요.</li>' +
+        '</ul>', '결정: 세무서장·지자체장'));
+      sum.eyebrow = '국세·지방세 체납';
+      sum.headline = '국세·지방세 체납 —<br>세목·금액 확인부터';
+      sum.sub = '미납 세금은 압류·매각으로 이어질 수 있습니다. 체납 세목을 먼저 확인하세요.';
+      sum.action = '홈택스·위택스에서 체납 세목과 금액을 확인하고, 국세는 126에 전화해 상담하세요.';
+      sum.tel = '126';
+      sum.points = [
+        '국세: 홈택스 또는 관할 세무서 징세과(국세청 126)에서 체납 세목·금액·압류 내역 확인',
+        '종합소득세·부가가치세(2025-01-01 이전 발생)는 생계형 체납액 납부의무 소멸특례 요건 확인 — 신청 2026-01-01~2028-12-31, 결정 6개월 내',
+        '지방세·그 밖의 세목·건강보험료는 이 특례 대상이 아님'
+      ];
+
+    } else if (focus === 'closed') {
+      cards.push(rcard(tag('폐업 후 무신고', 'amber'), '폐업 후 무신고 — 기한 후 신고부터',
+        '<ul>' +
+        '<li>홈택스에서 무신고 세목·기간을 조회하고 기한 후 신고를 상담하세요.</li>' +
+        '<li>폐업연도 종합소득세 신고 의무는 남습니다(다음 해 5월).</li>' +
+        '<li>2025-01-01 이전 종합소득세·부가가치세면 생계형 체납액 납부의무 소멸특례 요건을 확인하세요(신청 2026-01-01~2028-12-31).</li>' +
+        '<li>국세 불복 이의신청은 처분이 있음을 안 날부터 90일(국세기본법 제61조①·제66조)입니다.</li>' +
+        '</ul>', '결정: 세무서장'));
+      sum.eyebrow = '폐업 후 무신고';
+      sum.headline = '폐업 후 신고를 못 했어요 —<br>기한 후 신고부터';
+      sum.sub = '폐업연도 종합소득세 신고 의무는 남습니다(다음 해 5월).';
+      sum.action = '홈택스에서 무신고 세목·기간을 조회하고 세무서 126에 전화해 상담하세요.';
+      sum.tel = '126';
+      sum.points = [
+        '홈택스에서 무신고 세목·기간 조회 → 기한 후 신고 상담',
+        '폐업연도 종합소득세 신고 의무는 남습니다(다음 해 5월)',
+        '2025-01-01 이전 종합소득세·부가가치세면 생계형 체납액 납부의무 소멸특례 요건 확인(신청 2026-01-01~2028-12-31)'
+      ];
+
+    } else if (focus === 'nh') {
+      sum.eyebrow = '건강보험료 체납';
+      sum.headline = nhS.headline;
+      sum.sub = nhS.sub;
+      sum.action = nh === 'none'
+        ? '납부기한을 넘긴 보험료가 생기면 공단 1577-1000에 전화해 확인하세요.'
+        : '공단 1577-1000에 전화해 총체납횟수와 급여제한 통지 여부를 확인하세요.';
+      sum.tel = '1577-1000';
+      sum.points = nhS.points;
+
+    } else {
+      /* focus none → 압류 주체(who) 기준 (v1 기본 흐름) */
+      if (who === 'tax') {
+        cards.push(rcard(tag('국세 압류', 'neutral'), '국세 압류 — 세무서 징세과·홈택스에서 확인',
+          '<ul>' +
+          '<li>홈택스 또는 관할 세무서 징세과(국세청 126)에서 체납 세목·금액·압류 내역을 확인하세요.</li>' +
+          '<li>분할납부, 납부기한 연장(기한 만료 3일 전까지), 납부고지·압류 해제를 상담하세요.</li>' +
+          '<li>체납 세목이 종합소득세·부가가치세이고 2025-01-01 이전 발생분이면 <strong>생계형 체납액 납부의무 소멸특례</strong> 요건을 확인하세요(신청 2026-01-01~2028-12-31, 결정 6개월 내). 지방세·그 밖의 세목·건강보험료는 이 특례 대상이 아닙니다.</li>' +
+          '<li>보장성보험 해약·만기환급금은 250만 원 이하 압류금지(2024-02-29 개정). 징수 실익 없는 압류는 해제를 요청해 볼 수 있습니다(세무서 징세과).</li>' +
+          '<li>소멸시효는 5년(5억 원 이상 10년, 가산세 제외)이지만 독촉·교부청구·압류로 중단됩니다. 자동으로 없어지지 않습니다.</li>' +
+          '</ul>', '결정: 세무서장(국세체납정리위원회 심의)'));
+        sum.eyebrow = '국세 압류';
+        sum.headline = '국세 압류 —<br>세무서 징세과·홈택스에서 확인';
+        sum.sub = '체납 세목과 금액, 압류 내역을 먼저 확인하세요.';
+        sum.action = '홈택스 또는 관할 세무서 징세과(국세청 126)에 전화해 체납 세목·금액·압류 해제를 상담하세요.';
+        sum.tel = '126';
+        sum.points = [
+          '홈택스 또는 관할 세무서 징세과(126)에서 체납 세목·금액·압류 내역 확인',
+          '종합소득세·부가가치세(2025-01-01 이전 발생)면 생계형 체납액 납부의무 소멸특례 요건 확인 — 신청 2026-01-01~2028-12-31',
+          '분할납부·납부기한 연장(기한 만료 3일 전까지)·압류 해제를 상담'
+        ];
+      } else if (who === 'local') {
+        cards.push(rcard(tag('지방세 압류', 'neutral'), '지방세 압류 — 구청 세무과·위택스',
+          '<ul>' +
+          '<li>위택스·구청 세무과에서 체납 세목·금액·압류 내역을 확인하세요.</li>' +
+          '<li>지방세는 생계형 체납액 납부의무 소멸특례 대상이 아닙니다.</li>' +
+          '<li>분할납부·징수유예·감면은 지자체 조례에 따라 달라 구청 세무과에 문의하세요.</li>' +
+          '</ul>', '결정: 지자체장'));
+        sum.eyebrow = '지방세 압류';
+        sum.headline = '지방세 압류 —<br>구청 세무과·위택스';
+        sum.sub = '지방세는 생계형 체납액 납부의무 소멸특례 대상이 아닙니다.';
+        sum.action = '위택스·구청 세무과에서 체납 세목·금액·압류 내역을 확인하고, 132에 전화해 대응을 상담하세요.';
+        sum.tel = '132';
+        sum.telLabel = '전화 132 (법률구조 상담)';
+        sum.points = [
+          '위택스·구청 세무과에서 체납 세목·금액·압류 내역 확인',
+          '지방세는 생계형 체납액 납부의무 소멸특례 대상이 아님',
+          '분할납부·징수유예·감면은 지자체 조례에 따라 달라 구청 세무과에 문의'
+        ];
+      } else if (who === 'civil') {
+        cards.push(rcard(tag('민사 압류', 'neutral'), '민사 압류 — 압류기관·사건번호부터 확인',
+          '<ul>' +
+          '<li>은행 앱·지점에서 압류기관, 사건번호, 금액, 압류일을 확인하세요.</li>' +
+          '<li>민사 압류는 법원 절차입니다. <strong>압류금지채권 범위변경 신청</strong>으로 보호 범위를 다투어 볼 수 있습니다 — 대한법률구조공단 132 상담.</li>' +
+          '<li>채권자·추심사가 연락하면 근거를 확인하고, 요구한 금액을 그대로 보내기 전에 확인하세요.</li>' +
+          '<li>신용회복위원회 채무조정을 진행 중이면 급여압류 해제 절차를 상담하세요(1600-5500).</li>' +
+          '</ul>', '결정: 법원·채권자'));
+        sum.eyebrow = '민사 압류';
+        sum.headline = '민사 압류 —<br>압류기관·사건번호부터 확인';
+        sum.sub = '민사 압류는 법원 절차입니다. 압류금지채권 범위변경 신청으로 보호 범위를 다투어 볼 수 있습니다.';
+        sum.action = '은행에서 압류기관·사건번호를 확인하고 대한법률구조공단 132에 전화해 상담하세요.';
+        sum.tel = '132';
+        sum.points = [
+          '은행 앱·지점에서 압류기관·사건번호·금액·압류일 확인',
+          '압류금지채권 범위변경 신청으로 보호 범위를 다투어 볼 수 있음 — 132 상담',
+          '채권자·추심사가 연락하면 근거를 확인하고 요구 금액을 그대로 보내기 전에 확인'
+        ];
+      } else if (who === 'multi') {
+        cards.push(rcard(tag('여러 곳·모름', 'amber'), '압류가 여러 곳이면 기관별로 나눠 정리',
+          '<ul>' +
+          '<li>은행 압류 내역에서 국세=세무서, 지방세=구청, 민사=법원·채권자로 나눠 사건번호와 함께 적으세요.</li>' +
+          '<li>우선순위: ① 생활비 확보 → ② 기한 임박(지급명령 2주) → ③ 기한 안 신청(소멸특례·분할) → ④ 나머지.</li>' +
+          '<li>어느 기관인지 모르면 거래 은행에 압류 내역을 요청해 기관명을 먼저 확인하세요.</li>' +
+          '</ul>'));
+        sum.eyebrow = '압류 여러 곳';
+        sum.headline = '압류가 여러 곳이면<br>기관별로 나눠 정리하세요';
+        sum.sub = '국세·지방세·민사를 나눠 사건번호와 함께 적으면 순서가 보입니다.';
+        sum.action = '거래 은행에 압류 내역을 요청해 기관별로 나누고, 대한법률구조공단 132에 전화해 우선순위를 상담하세요.';
+        sum.tel = '132';
+        sum.points = [
+          '은행 압류 내역에서 국세=세무서, 지방세=구청, 민사=법원·채권자로 나눠 사건번호와 함께 기록',
+          '우선순위: ① 생활비 확보 → ② 기한 임박(지급명령 2주) → ③ 기한 안 신청(소멸특례·분할) → ④ 나머지',
+          '어느 기관인지 모르면 거래 은행에 압류 내역을 요청해 기관명 확인'
+        ];
+      } else if (who === 'none') {
+        cards.push(rcard(tag('압류 없음', 'green'), '압류는 없음 — 세금·건강보험 체납부터 확인',
+          '<p>압류가 없어도 체납이 있으면 늦어지기 전에 분할납부·소멸특례·건강보험 분할납부를 확인하세요. 아래 내용을 참고하세요.</p>'));
+        sum.eyebrow = '압류 없음';
+        sum.headline = '압류는 없음 —<br>세금·건강보험 체납부터 확인';
+        sum.sub = '압류가 없어도 체납이 있으면 늦어지기 전에 분할납부·소멸특례·건강보험 분할납부를 확인하세요.';
+        sum.action = '홈택스·국민건강보험공단에서 체납 여부를 확인하고 국세청 126에 전화해 상담하세요.';
+        sum.tel = '126';
+        sum.points = [
+          '국세·지방세·건강보험 체납 여부 확인',
+          '생계형 체납액 납부의무 소멸특례(2026-01-01~2028-12-31) 요건 확인',
+          '건강보험 6회 이상이면 분할납부 승인 후 1회 이상 납부'
+        ];
+      } else {
+        /* who unknown — 기본 안내 */
+        sum.eyebrow = '어떤 상황인가요?';
+        sum.headline = '상황을 고르면<br>지금 할 일을 알려드려요';
+        sum.sub = '상황을 하나 고르거나, 세부 조건을 바꾸면 대응 순서를 정리해 드립니다.';
+        sum.action = '급하면 오늘 쓸 생활비부터 확보하세요. 129에 전화하면 긴급복지·주민센터 상담을 받을 수 있습니다.';
+        sum.tel = '129';
+        sum.points = [
+          '통장 압류 → 은행에서 압류기관·사건번호·금액·압류일 확인',
+          '급여·환급금 압류 → 최저금액 250만 원(2026-02-01부터)',
+          '지급명령 → 송달일부터 2주 안에 이의신청',
+          '국세·지방세 체납 → 홈택스·위택스에서 세목·금액 확인'
+        ];
+      }
+    }
+
+    /* --- 공통 카드: 급여 압류 --- */
+    if (focus === 'wage' || who === 'civil' || who === 'tax' || who === 'multi') {
+      cards.push(rcard(tag('급여·환급금 압류', 'neutral'), '급여 압류 — 최저금액 250만 원(2026-02-01부터)',
+        '<ul>' +
+        '<li>급여채권은 원칙적으로 1/2까지 압류할 수 있고, 2026-02-01 이후 최초 접수되는 압류명령 사건부터 압류금지 최저금액이 <strong>월 250만 원</strong>(이전 185만 원)입니다.</li>' +
+        '<li>250만 원은 “최저금액”이라 전체 급여가 보호되는 것은 아닙니다.</li>' +
+        '<li>국세 환급금은 체납 국세가 있으면 체납처분으로 압류·충당될 수 있습니다.</li>' +
+        '<li>신복위 채무조정 합의 후에는 협약 금융회사의 급여압류 해제 절차가 있습니다(전부명령 등 예외). 상담할 때 급여압류 사실을 꼭 알리세요.</li>' +
+        '</ul>'));
+    }
+
+    /* --- 공통 카드: 생활비 통장 --- */
+    var safeHtml = '<ul>' +
+      '<li><strong>생계비계좌</strong>(2026-02-01 시행): 전 국민 1인 1계좌, 월 최대 <strong>250만 원</strong> 압류 금지, 월 누적 입금 한도 250만 원.</li>' +
+      '<li>1인 1계좌로 중복 보호는 되지 않습니다. 생계비계좌와 일반 예금이 각각 250만 원씩 보호되는 것이 아닙니다.</li>' +
+      '<li>개설: 시중·지방·특수·인터넷은행, 저축은행, 농협·수협·신협·산림조합·새마을금고, 우체국.</li>' +
+      '<li><strong>새 통장을 만들어도 기존 압류는 자동으로 해제되지 않습니다.</strong> 새 통장은 앞으로 들어오는 생활비를 지키는 장치이고, 기존 압류는 원인 정리·해제 절차로 풀어야 합니다.</li>' +
+      (safe === 'yes' ? '<li>이미 보유 중이면 이 계좌로 생활비를 분리하고, 월 250만 원·월 입금 한도 250만 원을 넘지 않게 관리하세요.</li>' :
+       safe === 'unknown' ? '<li>보유 여부를 모르면 거래 은행에 생계비계좌 개설·보호 여부를 확인하세요.</li>' :
+       '<li>아직 없다면 개설해 생활비를 분리하세요. 다만 기존 압류는 그대로 남습니다.</li>') +
+      '<li><strong>행복지킴이통장</strong>: 기초생활수급자·차상위 등 정부 급여·수당 수급자 대상 압류방지 통장입니다. 일반 급여·알바비는 넣을 수 없습니다.' +
+      (benefit === 'yes' ? ' 수급자·차상위라면 급여 이체 계좌를 행복지킴이통장으로 확인해 보세요.' : '') + '</li>' +
+      '</ul>';
+    cards.push(rcard(tag('생활비 통장', 'neutral'),
+      safe === 'yes' ? '생계비계좌 보유 중 — 월 250만 원 보호' : safe === 'unknown' ? '생활비 통장 — 생계비계좌 보유 여부 확인' : '생활비 통장 — 생계비계좌(월 250만 원 보호)',
+      safeHtml));
+
+    /* --- 공통 카드: 건강보험 (v1 상세) --- */
+    var nhTitle, nhBody;
+    if (nh === 'none') {
+      nhTitle = '건강보험 체납 없음';
+      nhBody = '<p>건강보험 체납이 없다면 급여제한 문제는 없습니다. 납부기한을 넘긴 보험료가 생기면 아래 기준을 확인하세요.</p>';
+    } else if (nh === 'lt6') {
+      nhTitle = '건강보험 체납 — 6회 미만';
+      nhBody = '<p>' + tag('급여제한 대상 아님(원칙)', 'green') + '</p>' +
+        '<p>월별 보험료의 총체납횟수(이미 납부된 체납분 제외, 체납기간은 고려하지 않음)가 <strong>6회 미만</strong>이면 급여제한 대상이 아닙니다(국민건강보험법 제53조③ 단서·시행령 제26조②). 체납기간 1개월 이상 요건과는 별개입니다.</p>' +
+        '<p>직장가입자로 회사가 보수월액보험료를 체납한 경우에는 본인에게 귀책사유가 있을 때에 한해 피부양자까지 적용됩니다(제53조④).</p>' +
+        (insured === 'work_fault' ? '<p><strong>본인 귀책사유가 있는 직장가입자로 선택하셨습니다.</strong> 6회 미만이라도 적용될 수 있어 공단 1577-1000 확인이 필요합니다.</p>' :
+         insured === 'work_nofault' ? '<p>회사 체납에 본인 귀책사유가 없는 경우라면 급여제한 대상이 아닐 가능성이 있습니다 — 공단 1577-1000에서 급여제한 통지 여부를 확인하세요.</p>' : '');
+    } else if (nh === 'unknown') {
+      nhTitle = '건강보험 체납 — 먼저 횟수 확인';
+      nhBody = '<p>' + tag('확인 필요', 'amber') + '</p>' +
+        '<p>공단 <strong>1577-1000</strong>에서 월별 보험료의 총체납횟수(이미 납부한 체납분 제외, 체납기간은 고려하지 않음)와 급여제한 통지 여부를 먼저 확인하세요.</p>' +
+        '<p>6회 미만이면 급여제한 대상이 아니고(제53조③ 단서·시행령 제26조②), 6회 이상이면 분할납부 승인 후 1회 이상 납부로 보험급여를 받을 수 있습니다(제53조⑤).</p>' +
+        (insured === 'work_nofault' ? '<p>회사가 보수월액보험료를 체납한 직장가입자는 본인에게 귀책사유가 있을 때에 한해 적용됩니다(제53조④).</p>' : '');
+    } else {
+      nhTitle = '건강보험 체납 — 6회 이상';
+      nhBody = '<p>' + tag('확인 필요', 'amber') + '</p>' +
+        (exc === 'yes' || insured === 'work_nofault' ? '<p><strong>급여제한 대상인지 공단에 먼저 확인하세요.</strong> 아래는 대상인 경우의 안내입니다.</p>' : '') +
+        '<p><strong>6회 이상</strong> 체납이면 공단 1577-1000에 국민건강보험법 제82조에 따른 분할납부를 승인받고, 승인된 보험료를 <strong>1회 이상</strong> 내면 보험급여를 받을 수 있습니다(제53조⑤).</p>' +
+        (insured === 'work_nofault' ? '<p>회사가 보수월액보험료를 체납한 직장가입자는 본인에게 귀책사유가 있을 때에 한해 적용됩니다(제53조④). 귀책사유가 없다면 공단에서 급여제한 통지 여부를 확인하세요.</p>' :
+         insured === 'work_fault' ? '<p>본인 귀책사유가 있는 직장가입자입니다 — 피부양자까지 적용될 수 있습니다(제53조④).</p>' : '') +
+        (exc === 'yes' ? '<p>시행령 제26조③ 기준(세대 소득 336만 원 미만 · 지방세법상 재산 과세표준 450만 원 미만 · 사업자등록 사업소득 없음)에 모두 해당한다면 예외가 될 수 있습니다 — 공단 확인.</p>' :
+         exc === 'unknown' ? '<p>시행령 제26조③ 예외(세대 소득 336만 원 미만 · 재산 과세표준 450만 원 미만 · 사업자등록 사업소득 없음)에 해당하는지 모르면 공단에 함께 확인하세요.</p>' : '') +
+        (plan === 'paid1' ? '<p>' + tag('1회 이상 납부', 'green') + ' 승인분을 1회 이상 냈다면 보험급여를 받을 수 있습니다. 다만 정당한 사유 없이 5회(승인 횟수가 5회 미만이면 그 횟수) 이상 미납하면 제외됩니다(제53조⑤).</p>' :
+         plan === 'missed5' ? '<p>' + tag('주의', 'red') + ' 정당한 사유 없이 5회 이상 미납하면 보험급여에서 제외될 수 있습니다 — 공단 1577-1000 상담.</p>' :
+         '<p>분할납부 승인 전이라면 먼저 공단 1577-1000에 승인을 신청하고, 승인된 금액을 1회 이상 내세요. 정당한 사유 없이 5회(승인 횟수가 5회 미만이면 그 횟수) 이상 미납하면 제외됩니다.</p>') +
+        '<p>급여제한기간에 받은 급여는, 공단이 급여받은 사실을 통지한 날부터 2개월이 지난 날이 속한 달의 납부기한 안에 완납하거나 분할납부 승인분을 1회 이상 내면 인정됩니다(제53조⑥, 같은 5회 미납 단서).</p>' +
+        '<p>응급진료는 받을 수 있으나 보험 적용 여부와 비용은 별개입니다. 분할납부 최대 횟수(24회)·미성년자·65세 이상·등록 장애인 공단 기준 금액은 공단 최신 기준 확인이 필요합니다. 의료급여·긴급복지 의료지원(129)을 함께 확인하세요.</p>';
+    }
+    if (nh !== 'none') {
+      nhBody += '<ol class="steps">' +
+        '<li>공단 1577-1000에서 월별 보험료 총체납횟수·급여제한 통지 여부 확인</li>' +
+        '<li>직장가입자면 회사 체납·본인 귀책사유 확인(제53조④)</li>' +
+        '<li>6회 이상이면 분할납부 승인 신청 → 승인분 1회 이상 납부로 보험급여 가능(제53조⑤)</li>' +
+        '<li>정당한 사유 없이 5회(승인 횟수가 5회 미만이면 그 횟수) 이상 미납 시 제외</li>' +
+        '<li>급여제한기간 기지급분: 통지일부터 2개월이 지난 날이 속한 달의 납부기한 내 완납·1회 납부 시 인정(제53조⑥)</li>' +
+        '<li>응급진료는 가능하나 보험 적용·비용은 별개 · 의료급여·긴급복지 의료지원 129</li>' +
+        '</ol>';
+    }
+    cards.push(rcard(tag('건강보험', 'neutral'), nhTitle, nhBody, '결정: 국민건강보험공단'));
+
+    /* --- 공통 카드: 기한 --- */
+    cards.push(rcard(tag('기한·시효', 'neutral'), '놓치기 쉬운 기한',
+      '<ul>' +
+      '<li><strong>지급명령 이의신청</strong>: 송달일부터 2주(불변기간, 민사소송법 제470조). 송달일은 법원 사건조회·전자소송의 공식 송달일로 확인하세요.</li>' +
+      '<li><strong>국세 불복 이의신청</strong>: 처분이 있음을 안 날부터 90일(국세기본법 제61조①·제66조).</li>' +
+      '<li><strong>납부기한 연장·납부고지 유예</strong>: 기한 만료 3일 전까지.</li>' +
+      '<li><strong>소멸특례 신청</strong>: 2026-01-01~2028-12-31, 결정은 신청일부터 6개월 내.</li>' +
+      '<li><strong>신복위 합의서</strong>: 조정안 통지 후 14일 안(부득이한 사유가 있으면 30일 안 추가).</li>' +
+      '</ul>'));
+
+    sum.cards = cards;
+    sum.nhSummary = nhS;
+    /* B 요약의 확인 목록: 건강보험·안전계좌 핵심을 합쳐 3~4개로 */
+    var checks = [];
+    if (focus === 'nh') {
+      checks = nhS.checks.slice(0, 3);
+    } else {
+      checks = [
+        '생계비계좌: 1인 1계좌, 월 250만 원까지 압류금지(2026-02-01 시행)',
+        '건강보험은 총체납 6회 이상일 때 급여제한 대상이 될 수 있음(이미 낸 체납분 제외)',
+        '새 통장을 만들어도 기존 압류는 자동으로 해제되지 않습니다'
+      ];
+    }
+    sum.checks = checks;
+    sum.caution = '새 통장을 만들어도 기존 압류는 자동으로 해제되지 않습니다. 유료 대행·성공보수를 요구하는 곳은 공식 창구가 아닙니다. 사칭·스미싱은 금융감독원 1332에 신고하세요.';
+    return sum;
+  }
+
+  function renderB(){
+    var v = {
+      focus: val('b-focus'), who: val('b-who'), safe: val('b-safe'), benefit: val('b-benefit'),
+      nh: val('b-nh'), insured: val('b-insured'), exc: val('b-exc'), plan: val('b-plan')
+    };
+    var r = buildB(v);
+    var sumEl = document.getElementById('b-cond-sum');
+    if (sumEl) sumEl.textContent = '압류: ' + B_WHO_LABEL[v.who] + ' · ' + B_SAFE_LABEL[v.safe] + ' · ' + B_BENEFIT_LABEL[v.benefit] + ' · ' + B_NH_LABEL[v.nh] + ' · ' + B_INSURED_LABEL[v.insured] + ' · ' + B_EXC_LABEL[v.exc] + ' · ' + B_PLAN_LABEL[v.plan];
+
+    var contactCard = '<section class="card"><h3 class="k">누구에게 연락하나요?</h3>' +
+      '<a class="tel-row" href="tel:126"><span>국세 → 세무서</span><span class="num">126</span></a>' +
+      '<div class="tel-row"><span>지방세 → 구청 세무과</span><span class="num plain">구청 문의</span></div>' +
+      '<a class="tel-row" href="tel:132"><span>민사 → 법원·채권자</span><span class="num">132</span></a>' +
+      '<a class="tel-row" href="tel:1577-1000"><span>건강보험 → 공단</span><span class="num">1577-1000</span></a>' +
+      '<a class="tel-row" href="tel:1600-5500"><span>채무조정 → 신용회복위원회</span><span class="num">1600-5500</span></a>' +
+      '</section>';
+
+    var safeCard = '<section class="card"><h3 class="k">생활비 통장 — 생계비계좌</h3>' +
+      '<p><strong>생계비계좌</strong>(2026-02-01 시행): 1인 1계좌, 월 <strong>250만 원</strong>까지 압류금지. 한 달 누적 입금도 250만 원까지입니다.</p>' +
+      '<div class="mini-warn">새 통장을 만들어도 기존 압류는 자동으로 해제되지 않습니다.</div>' +
+      '<p>생계비계좌와 일반 예금이 각각 250만 원씩 보호되는 것은 아닙니다(중복 보호 불가).</p>' +
+      (v.benefit === 'yes'
+        ? '<p>수급자·차상위라면 정부 급여·수당 계좌를 <strong>행복지킴이통장</strong>으로 확인해 보세요. 일반 급여·알바비는 넣을 수 없습니다.</p>'
+        : '<p>수급자·차상위 등은 <strong>행복지킴이통장</strong>도 확인하세요. 일반 급여·알바비는 넣을 수 없습니다.</p>') +
+      (v.safe === 'yes' ? '<p>이미 보유 중이면 월 250만 원·월 입금 한도 250만 원을 넘지 않게 관리하세요.</p>'
+        : v.safe === 'unknown' ? '<p>보유 여부를 모르면 거래 은행에 생계비계좌 개설·보호 여부를 확인하세요.</p>' : '') +
+      '</section>';
+
+    var nh = r.nhSummary;
+    var healthCard = '<section class="card"><h3 class="k">건강보험료도 밀렸다면</h3>' +
+      '<p>' + tag(nh.tagText, nh.tagTone) + '</p>' +
+      '<p>' + nh.sub + '</p>' +
+      listHtml(nh.points) +
+      '<a class="tel-outline" href="tel:1577-1000">공단 1577-1000</a>' +
+      '</section>';
+
+    var html = conclusionHtml(r.eyebrow, r.headline, r.sub) +
+      actionCard(r.action, r.tel, r.telLabel) +
+      '<section class="card"><h3 class="k">이런 내용이에요</h3>' + listHtml(r.points) + '</section>' +
+      contactCard +
+      safeCard +
+      healthCard +
+      (r.extras && r.extras.length ? extrasCard(r.extras) : '') +
+      detailMore(r.cards, '공식 상담 창구', B_CONTACTS) +
+      (r.caution ? '<section class="caution"><h3>주의</h3><p>' + r.caution + '</p></section>' : '');
+    document.getElementById('result-b').innerHTML = html;
+  }
+
+  /* ---------- TAB C ---------- */
+  function sizeLabel(s){ return s + '인'; }
+  function manLabel(wonVal){
+    var man = wonVal / 10000;
+    var r = Math.round(man * 100) / 100;
+    return String(r) + '만 원';
+  }
+  function calcHelperOut(){
+    var region = parseFloat(val('h-region')) * 10000;      // 만 원 → 원
+    var kind = parseFloat(val('h-kind')) / 100;
+    var v = manToWon(document.getElementById('h-value').value);
+    var d = manToWon(document.getElementById('h-debt').value);
+    var car = manToWon(document.getElementById('h-car').value);
+    var carKind = val('h-carkind');
+    var carGeneral = carKind === 'general' ? car : 0;
+    var deduction = region + d;
+    var financial = val('h-kind') === '6.26';
+    /* 차감 순서: 주거용 → 일반(4.17% 차량 포함) → 금융. 100% 차량에서는 차감하지 않음 */
+    var propBase = Math.max(0, v - (financial ? Math.max(0, deduction - carGeneral) : deduction));
+    var carBase = Math.max(0, carGeneral - (financial ? deduction : Math.max(0, deduction - v)));
+    var carOut = carKind === 'full' ? car : Math.round(carBase * 0.0417);
+    var propOut = Math.round(propBase * kind);
+    var out = propOut + carOut;
+    var html = '<span class="quiet">월 재산 소득환산액(모의)</span> ' + won(out) +
+      '<br><span class="quiet" style="font-weight:500; font-size:14px">재산 ' + won(propOut) + ' (' + (kind * 100).toFixed(2) + '%) + 자동차 ' + won(carOut) +
+      ' (' + (carKind === 'full' ? '월 100%, 기본재산액·부채 차감 없음' : carKind === 'general' ? '4.17%' : '재산 제외') + ') · 기본재산 ' + fmt(region) + '원·부채 ' + fmt(d) + '원</span>';
+    document.getElementById('h-out').innerHTML = html;
+    return out;
+  }
+
+  function renderC(){
+    var year = val('c-year');
+    var size = val('c-size');
+    var youth = val('c-youth') === 'yes';
+    var earn = manToWon(document.getElementById('c-earn').value);
+    var other = manToWon(document.getElementById('c-other').value);
+    var asset = manToWon(document.getElementById('c-asset').value);
+
+    var sumEl = document.getElementById('c-extra-sum');
+    if (sumEl) sumEl.textContent = '기타 소득 ' + manLabel(other) + ' · 재산 환산 ' + manLabel(asset);
+
+    var r = computeC({year: year, size: size, youth: youth, earn: earn, other: other, asset: asset});
+    var r2027 = null;
+    var cmpY = computeC({year: year, size: size, youth: true, earn: earn, other: other, asset: asset});
+    var cmpN = computeC({year: year, size: size, youth: false, earn: earn, other: other, asset: asset});
+
+    function row(res, key){ for (var i = 0; i < res.rows.length; i++) if (res.rows[i].key === key) return res.rows[i]; return null; }
+    var saeng = row(r, 'saeng'), jugeo = row(r, 'jugeo');
+
+    /* 결론 문장 */
+    var headline;
+    if (saeng.within && jugeo.within) headline = '생계·주거 모두<br>기준 이내(모의)';
+    else if (!saeng.within && jugeo.within) headline = '생계는 기준 초과(모의)<br>주거는 기준 이내(모의)';
+    else if (!saeng.within && !jugeo.within) headline = '생계·주거 모두<br>기준 초과(모의)';
+    else headline = '생계급여 기준 이내(모의)';
+
+    var assumption = (other === 0 && asset === 0)
+      ? '재산·다른 소득 0원 가정'
+      : '입력한 기타 소득 ' + won(other) + '·재산 ' + won(asset) + ' 반영';
+
+    var eyebrow = sizeLabel(size) + ' · ' + (youth ? '청년 19~34세' : '35세 이상') + ' · 월급 ' + manLabel(earn) + ' · ' + year + '년 모의' + (year === '2027' ? '(잠정)' : '');
+    var sub = '계산에 잡히는 소득 ' + won(r.incomeEval) + ' (' + (youth ? '60만 원+30%' : '30%') + ' 공제 후)' +
+      ((other > 0 || asset > 0) ? ' · 기타 소득 ' + won(other) + ' · 재산 환산 ' + won(asset) + ' 포함' : ' · 재산·다른 소득 0원 가정');
+
+    function benefitRowHtml(res, key, withNext){
+      var d = row(res, key);
+      var maxStd = maxEarnFor(d.std, youth, other, asset);
+      var limitHtml;
+      if (maxStd === null) {
+        limitHtml = '월급 상한 없음 — 기타 소득·재산만으로 이미 기준 초과 <span class="assume">(' + assumption + ')</span>';
+      } else if (d.within) {
+        var more = maxStd - earn;
+        limitHtml = '월급 상한(모의) <strong>' + fmt(maxStd) + '원</strong> <span class="assume">(' + assumption + ')</span>' +
+          '<br>지금보다 약 ' + won(more) + ' 더 벌면 기준 초과';
+      } else {
+        limitHtml = '월급 상한(모의) <strong>' + fmt(maxStd) + '원</strong> <span class="assume">(' + assumption + ')</span>' +
+          '<br>이 이하로 줄이면 기준 이내';
+      }
+      var nextHtml = '';
+      if (withNext && year === '2026') {
+        var max27 = maxEarnFor(STD['2027'][size][key], youth, other, asset);
+        nextHtml = '<div class="br-next">2027년 1월부터(잠정) ' + (max27 === null ? '기준 초과' : fmt(max27) + '원') + '</div>';
+      }
+      return '<div class="benefit-row ' + (d.within ? 'within' : 'over') + '">' +
+        '<div class="br-top"><span class="br-name">' + d.name + ' <span class="br-pct">기준 중위 ' + d.pct + '%</span></span>' +
+        '<span class="tag ' + (d.within ? 'within' : 'over') + '">' + (d.within ? '기준 이내(모의)' : '기준 초과(모의)') + '</span></div>' +
+        '<div class="br-main">' + (d.within ? '여유 ' : '초과 ') + won(d.amount) + ' <span class="quiet">/ 기준 ' + won(d.std) + '</span></div>' +
+        '<div class="br-limit">' + limitHtml + '</div>' +
+        nextHtml +
+        '</div>';
+    }
+
+    var uRow = row(r, 'uiryo'), gRow = row(r, 'gyoyuk');
+    var benefitsHtml = benefitRowHtml(r, 'saeng', true) + benefitRowHtml(r, 'jugeo', true) +
+      '<details class="sub more-benefits"><summary>의료급여·교육급여도 보기 (의료 ' +
+        (uRow.within ? '여유 ' : '초과 ') + fmt(uRow.amount) + '원 · 교육 ' +
+        (gRow.within ? '여유 ' : '초과 ') + fmt(gRow.amount) + '원)</summary>' +
+      '<div class="sub-body">' + benefitRowHtml(r, 'uiryo', false) + benefitRowHtml(r, 'gyoyuk', false) + '</div></details>';
+
+    /* 생계급여 예상액(모의) */
+    var expectHtml;
+    if (r.saengBooster > 0) {
+      expectHtml = '<section class="expect">' +
+        '<div class="k">생계급여 예상액(모의)</div>' +
+        '<div class="big-amt">월 ' + fmt(r.saengBooster) + '원</div>' +
+        '<div class="formula">' + fmt(r.std.saeng) + ' − ' + fmt(r.recognized) + ' (생계 선정기준액 − 소득인정액)</div>' +
+        '<div class="note">실제 급여액은 가구특성별 지출·재산 조사·부양의무자 기준을 반영하지 못한 모의 값이며, 실제 판정은 주민센터·보장기관에서 합니다.</div>' +
+        '</section>';
+    } else {
+      expectHtml = '<section class="expect">' +
+        '<div class="k">생계급여 예상액(모의)</div>' +
+        '<div class="big-amt">월 0원</div>' +
+        '<div class="note">소득인정액이 생계 선정기준액 ' + won(r.std.saeng) + '을 넘어 보충액이 없는 것으로 계산됩니다(모의). 실제 판단은 주민센터·보장기관 확인이 필요합니다.</div>' +
+        '</section>';
+    }
+
+    /* 청년 vs 비청년 나란히 비교 (R-C-07) */
+    function cmpCell(res, key, on){
+      var d = row(res, key);
+      return '<td class="' + (on ? 'col-on ' : '') + (d.within ? 'within' : 'over') + '">' +
+        (d.within ? '여유 ' : '초과 ') + fmt(d.amount) + '원</td>';
+    }
+    var cmpHtml = '<section class="card"><h3 class="k">청년과 비청년 비교 (같은 조건)</h3>' +
+      '<p class="note">청년 공제와 비청년 공제 결과 비교(모의)</p>' +
+      '<table class="cmp-tbl"><thead><tr><th></th>' +
+      '<th class="' + (youth ? 'col-on' : '') + '">청년<small>19~34세 · 60만 원+30%</small></th>' +
+      '<th class="' + (!youth ? 'col-on' : '') + '">비청년<small>35세 이상 · 30%</small></th></tr></thead><tbody>' +
+      '<tr><td>소득인정액</td><td class="' + (youth ? 'col-on' : '') + '">' + fmt(cmpY.recognized) + '원</td><td class="' + (!youth ? 'col-on' : '') + '">' + fmt(cmpN.recognized) + '원</td></tr>' +
+      ['saeng','jugeo'].map(function(k){
+        return '<tr><td>' + row(r, k).name + '</td>' + cmpCell(cmpY, k, youth) + cmpCell(cmpN, k, !youth) + '</tr>';
+      }).join('') +
+      '</tbody></table></section>';
+
+    /* 2027년 기준 안내 */
+    var s27 = STD['2027'][size];
+    var s26 = STD['2026'][size];
+    var nextHtml = AFTER_2027 ? '' : year === '2027'
+      ? '<section class="nextyear"><div class="k">2026년 12월까지 (' + sizeLabel(size) + ')</div>' +
+        '<p>생계 ' + fmt(s26.saeng) + '원 · 의료 ' + fmt(s26.uiryo) + '원 · 주거 ' + fmt(s26.jugeo) + '원 · 교육 ' + fmt(s26.gyoyuk) + '원</p></section>'
+      : '<section class="nextyear">' +
+      '<div class="k">2027년 1월부터 (' + sizeLabel(size) + ')</div>' +
+      '<p>생계 ' + fmt(s27.saeng) + '원 · 의료 ' + fmt(s27.uiryo) + '원 · 주거 ' + fmt(s27.jugeo) + '원 · 교육 ' + fmt(s27.gyoyuk) + '원</p>' +
+      '<p class="note">근로소득 공제는 2027 사업안내 전(잠정)</p>' +
+      '</section>';
+
+    /* 상세: 계산 내역·한계·기준 출처 */
+    var stdYearNote = year === '2027'
+      ? '2027년 기준 — 보건복지부고시 제2026-157호(생계·의료, 2026-07-29)·국토교통부고시 제2026-455호(주거, 2026-08-31)·교육부고시 제2026-21호(교육, 2026-09-18), 2027-01-01 시행. 기본재산액·소득환산율·청년 공제는 2027년 사업안내 확인 전이라 2026년 값을 적용한 잠정 계산입니다.'
+      : '2026년 기준 — 보건복지부고시 제2025-135호(2026-01-01 시행)·보건복지부 「수급자선정기준」(2026-06-30 최종수정).';
+
+    var breakdown = '<div class="breakdown">' +
+      '<div class="brow"><span class="bk">월 근로·사업소득(세전)</span><span class="bv">' + won(r.earn) + '</span></div>' +
+      '<div class="brow"><span class="bk">근로소득공제 (' + (youth ? '60만 원+30%' : '30%') + ')</span><span class="bv">−' + won(r.deduct) + '</span></div>' +
+      '<div class="brow"><span class="bk">월 기타 소득</span><span class="bv">' + won(r.other) + '</span></div>' +
+      '<div class="brow"><span class="bk">재산의 소득환산액</span><span class="bv">' + won(r.asset) + '</span></div>' +
+      '</div>';
+
+    var notice = '<div class="notice-box">' +
+      '<span class="nb-title">모의 계산 한계</span>' +
+      '<span>가구특성별 지출비용, 실제 재산 조사 결과, 부채·기본재산 공제 변동, 자동차·금융재산 특례, 보장기관 확인소득, 부양의무자 기준은 반영하지 못했습니다. 합격·탈락을 판단하는 계산이 아니며, 결과는 기준 이내·초과(모의)입니다. 실제 적용은 주민센터·보장기관(복지로 129)에서 확인하세요.</span>' +
+      '<span>' + stdYearNote + '</span>' +
+      (AFTER_2027 ? '' : '<span>2026-12-31까지 접수·결정되면 2026년 기준, 2027-01-01 이후 신청·결정분부터 2027년 기준이 적용됩니다. 12월에는 두 기준을 함께 확인하세요.</span>') +
+      '<span>월급 상한(모의)은 지금 입력한 기타 소득·재산 환산액을 그대로 두고, 소득인정액이 선정기준액과 같아지는 최대 세전 월급을 계산한 값입니다. 재산·다른 소득이 0원이면 “재산·다른 소득 0원 가정”으로 표시합니다.</span>' +
+      '</div>';
+
+    var detail = '<details class="more"><summary>자세한 내용 — 계산 내역·한계·기준 출처</summary><div class="more-body">' +
+      breakdown + notice +
+      contactsBox('공식 확인 창구', [
+        ['복지로 상담(주민센터)', '129'],
+        ['국세청(근로장려금·자녀장려금)', '126'],
+        ['국민건강보험공단', '1577-1000']
+      ]) +
+      '</div></details>';
+
+    var reportCard = '<section class="card"><h3 class="k">소득이 바뀌면</h3>' +
+      '<p>소득·재산·가구 구성이 바뀌면 지체 없이 주민센터에 신고하세요.</p>' +
+      '<a class="telbig" href="tel:129">상담 전화 129</a>' +
+      '</section>';
+
+    var html = conclusionHtml(eyebrow, headline, sub) +
+      '<section class="card"><h3 class="k">급여별 기준 대비 (모의)</h3>' + benefitsHtml + '</section>' +
+      '<p class="note">모의 계산이라 가구특성별 지출, 실제 재산 조사, 자동차 재산 특례, 보장기관 확인소득, 부양의무자 기준은 반영하지 못했습니다. 실제 적용은 주민센터·보장기관(129)에서 확인하세요.</p>' +
+      expectHtml +
+      cmpHtml +
+      nextHtml +
+      reportCard +
+      detail;
+    document.getElementById('result-c').innerHTML = html;
+  }
+
+  /* ---------- 탭 전환 ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = {a: document.getElementById('panel-a'), b: document.getElementById('panel-b'), c: document.getElementById('panel-c')};
+
+  function setTab(name){
+    tabs.forEach(function(t){
+      var on = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    Object.keys(panels).forEach(function(k){
+      panels[k].classList.toggle('active', k === name);
+    });
+    var top = document.querySelector('.site-head').offsetHeight;
+    if (window.scrollY > top) window.scrollTo(0, top);
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ setTab(t.getAttribute('data-tab')); });
+    t.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        next.focus();
+        setTab(next.getAttribute('data-tab'));
+      }
+    });
+  });
+
+  /* ---------- 이벤트 ---------- */
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if (!t || !t.name) return;
+    if (t.name.indexOf('a-') === 0) renderA();
+    else if (t.name.indexOf('b-') === 0) renderB();
+    else if (t.name.indexOf('c-') === 0) renderC();
+  });
+  document.addEventListener('input', function(e){
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === 'c-earn' || t.id === 'c-other' || t.id === 'c-asset') renderC();
+  });
+
+  /* 예시 버튼 */
+  document.querySelectorAll('[data-example]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var kind = btn.getAttribute('data-example');
+      var y = document.querySelector('input[name="c-youth"][value="' + (kind === 'youth' ? 'yes' : 'no') + '"]');
+      var s = document.querySelector('input[name="c-size"][value="1"]');
+      if (y) y.checked = true;
+      if (s) s.checked = true;
+      document.getElementById('c-earn').value = '150';
+      document.getElementById('c-other').value = '0';
+      document.getElementById('c-asset').value = '0';
+      renderC();
+    });
+  });
+
+  /* 재산 환산 도우미 */
+  document.getElementById('h-calc').addEventListener('click', calcHelperOut);
+  document.getElementById('h-apply').addEventListener('click', function(){
+    var out = calcHelperOut();
+    document.getElementById('c-asset').value = String(Math.round(out / 10000 * 1000) / 1000);
+    renderC();
+  });
+
+  /* 2027년부터는 2027 기준만 */
+  if (AFTER_2027) {
+    document.getElementById('cap-2026').textContent = '2026년 (월, 원) (종료 기준·참고용)';
+    document.querySelector('input[name="c-year"][value="2027"]').checked = true;
+    document.querySelector('input[name="c-year"][value="2026"]').closest('label').style.display = 'none';
+  }
+
+  /* 초기 렌더 */
+  renderA();
+  renderB();
+  renderC();
+
+  /* 검증용 노출 */
+  window.WDC = {
+    STD: STD,
+    computeC: computeC,
+    maxEarnFor: maxEarnFor,
+    evalEarnWon: evalEarnWon,
+    manToWon: manToWon
+  };
+})();
+
+</script>
+</body>
+</html>
