@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -307,6 +307,21 @@ details.sub[open]>summary::after{content:"–"}
   .cmp-tbl th small{font-size:12px}
   .cmp-tbl td:first-child{font-size:13px}
   .tbl td:first-child{padding-right:4px}
+}
+
+/* PC·태블릿(≥520px): 480px 본문을 흰 카드 시트로 */
+@media (min-width:520px){
+  html,body{background:#eceff4}
+  body{position:relative;padding:24px 0}
+  body::before{
+    content:"";position:absolute;z-index:0;left:50%;transform:translateX(-50%);
+    top:24px;bottom:24px;width:482px;box-sizing:border-box;
+    background:#fff;border:1px solid #dde3ec;border-radius:16px;
+    box-shadow:0 6px 24px rgba(23,32,43,.06);pointer-events:none;
+  }
+  .site-head,.main,.foot{position:relative;z-index:1;max-width:480px;margin-left:auto;margin-right:auto}
+  .tabbar{max-width:480px;margin-left:auto;margin-right:auto}
+  .site-head{background:transparent}
 }
 </style>
 </head>
