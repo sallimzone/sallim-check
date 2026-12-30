@@ -337,16 +337,16 @@ details.sub[open]>summary::after{content:"–"}
 
 <div class="tabbar">
   <nav class="tabs inner" role="tablist" aria-label="점검 메뉴">
-    <button class="tab" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true" data-tab="a">① 빚 조정</button>
+    <button class="tab" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="true" data-tab="c">① 수급·월급</button>
     <button class="tab" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false" tabindex="-1" data-tab="b">② 압류·세금</button>
-    <button class="tab" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false" tabindex="-1" data-tab="c">③ 수급·월급</button>
+    <button class="tab" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="false" tabindex="-1" data-tab="a">③ 빚 조정</button>
   </nav>
 </div>
 
 <main class="main inner">
 
   <!-- ============================= TAB A ============================= -->
-  <section class="panel active" id="panel-a" role="tabpanel" aria-labelledby="tab-a">
+  <section class="panel" id="panel-a" role="tabpanel" aria-labelledby="tab-a">
     <div class="urgent">
       <div class="u-title">지급명령을 받으셨나요?</div>
       <p>정본을 송달받은 날부터 2주 안에 이의신청해야 합니다. 송달일은 법원 사건조회에서 확인하세요.</p>
@@ -619,7 +619,7 @@ details.sub[open]>summary::after{content:"–"}
   </section>
 
   <!-- ============================= TAB C ============================= -->
-  <section class="panel" id="panel-c" role="tabpanel" aria-labelledby="tab-c">
+  <section class="panel active" id="panel-c" role="tabpanel" aria-labelledby="tab-c">
     <h1 class="q-title">월급이 얼마까지면<br>기준 안일까요?</h1>
 
     <div class="card">
@@ -832,7 +832,7 @@ details.sub[open]>summary::after{content:"–"}
 </main>
 
 <footer class="foot inner">
-  <p class="fixed">이 내용은 참고용 셀프 점검이며, 실제 적용 여부는 공식 기관에 확인하세요. 신용회복위원회 1600-5500 · 국세청 126 · 복지로 129 · 대한법률구조공단 132</p>
+  <p class="fixed">이 내용은 참고용 셀프 점검이며, 실제 적용 여부는 공식 기관에 확인하세요. 신용회복위원회 1375 · 국세청 126 · 보건복지상담센터 129 · 대한법률구조공단 132</p>
   <p class="meta">공식 기관이 아닌 현장 경험 기반 민간 제작 · 무로그인·무광고·서버 전송 없음 · 기준일 2026-12-29 · v2</p>
 </footer>
 
@@ -999,7 +999,7 @@ details.sub[open]>summary::after{content:"–"}
   var A_STATUS_LABEL = {before:'아직 신청 전', progress:'심사·부동의·재심사 중', pay6:'성실상환 6~11개월', pay12:'성실상환 12개월 이상', failed:'효력 상실 후', court:'법원 개인회생·파산'};
 
   var A_CONTACTS = [
-    ['신용회복위원회', '1600-5500 · 1375'],
+    ['신용회복위원회', '1375'],
     ['새출발기금', '1660-1378'],
     ['새도약기금', '1660-0705'],
     ['서민금융콜센터', '1397'],
@@ -1017,7 +1017,7 @@ details.sub[open]>summary::after{content:"–"}
     if (status === 'progress') {
       cards.push(rcard(tag('참고', 'neutral'), '진행 중 — “재신청” 대신 재심사·상담',
         '<ul>' +
-        '<li>진행 중인 사안은 새로 재신청하지 말고 신용회복위원회 사이버상담의 “나의 지원정보”에서 단계를 확인한 뒤 <strong>1600-5500</strong>로 상담하세요.</li>' +
+        '<li>진행 중인 사안은 새로 재신청하지 말고 신용회복위원회 사이버상담의 “나의 지원정보”에서 단계를 확인한 뒤 <strong>1375</strong>로 상담하세요.</li>' +
         '<li>같은 사안을 재신청하면 중복 접수·반려 위험이 있습니다.</li>' +
         '</ul>', decision));
       cards.push(rcard(tag('핵심', 'neutral'), '부동의 ≠ 기각 — 과반 기준과 재심사',
@@ -1029,7 +1029,7 @@ details.sub[open]>summary::after{content:"–"}
       cards.push(rcard(tag('다음 행동', 'neutral'), '현재 단계별로 할 일',
         '<ul>' +
         '<li><strong>1차 부동의</strong>: 통지서에서 부동의 사유·반대 채권자·금액을 확인하고, 내 무담보·담보 채무에서 그 채권자의 비중을 계산해 상담하세요.</li>' +
-        '<li><strong>재심사 중</strong>: 추가로 낼 자료가 있는지 1600-5500로 확인하세요.</li>' +
+        '<li><strong>재심사 중</strong>: 추가로 낼 자료가 있는지 1375로 확인하세요.</li>' +
         '<li><strong>2차 부동의(기각)</strong>: 기각일부터 1년 재신청 제한(기각 사유를 해소하면 예외). 대안으로 관할 법원 개인회생·파산 상담(132).</li>' +
         '</ul>'));
       cards.push(rcard(tag('주의', 'amber'), '진행 중에는 한 곳에 먼저 갚지 않기',
@@ -1038,8 +1038,8 @@ details.sub[open]>summary::after{content:"–"}
       sum.eyebrow = '심사·부동의·재심사 중';
       sum.headline = '진행 중이에요 —<br>새로 신청하지 말고 단계부터 확인하세요';
       sum.sub = '진행 중인 사안은 재신청 대신 재심사·상담으로 이어집니다. 최종 결정은 신용회복위원회입니다.';
-      sum.action = '사이버상담 ‘나의 지원정보’에서 단계를 확인한 뒤 1600-5500에 전화해 재심사·추가 제출 자료를 상담하세요.';
-      sum.tel = '1600-5500';
+      sum.action = '사이버상담 ‘나의 지원정보’에서 단계를 확인한 뒤 1375에 전화해 재심사·추가 제출 자료를 상담하세요.';
+      sum.tel = '1375';
       sum.points = [
         '진행 중인 사안은 새로 재신청하지 말고 사이버상담 “나의 지원정보”에서 단계 확인',
         '부동의는 기각이 아닙니다 — 무담보·담보 채권 각각 과반이면 조정이 이어집니다',
@@ -1047,7 +1047,7 @@ details.sub[open]>summary::after{content:"–"}
       ];
       sum.checks = [
         '1차 부동의면 통지서에서 부동의 사유·반대 채권자·금액 확인',
-        '재심사 중이면 추가로 낼 자료가 있는지 1600-5500에 확인',
+        '재심사 중이면 추가로 낼 자료가 있는지 1375에 확인',
         '2차 부동의(기각)면 기각일부터 1년 재신청 제한(사유 해소 시 예외) — 대안은 법원 132'
       ];
       sum.caution = '조정이 진행되는 동안 채권자 한 곳에 임의로 먼저 갚지 마세요. 소송·분쟁 중이면 신청 배제 사유가 될 수 있습니다.';
@@ -1074,8 +1074,8 @@ details.sub[open]>summary::after{content:"–"}
       sum.eyebrow = '합의 후 성실상환 ' + range;
       sum.headline = '성실상환 소액대출을<br>확인해 보세요';
       sum.sub = '지금 구간(' + range + ')의 비대면(모바일) 한도는 ' + (is12 ? '1,000만 원 이내' : '300만 원 이내') + '입니다. 일반 심사는 최대 1,500만 원이고, 결정은 신용회복위원회 심사입니다.';
-      sum.action = '신용회복위원회 1600-5500에 전화해 대상 여부와 신청 가능 한도를 확인하세요.';
-      sum.tel = '1600-5500';
+      sum.action = '신용회복위원회 1375에 전화해 대상 여부와 신청 가능 한도를 확인하세요.';
+      sum.tel = '1375';
       sum.points = [
         '<strong>대상</strong>: 채무조정 변제금을 6개월 이상 성실 상환 중이거나 최근 3년 안에 상환을 마친 분',
         '<strong>일반 심사</strong>: 최대 1,500만 원(학자금 1,000만 원 이내) · 연 4% 이내(학자금 연 2%) · 최대 5년 원리금균등',
@@ -1093,10 +1093,10 @@ details.sub[open]>summary::after{content:"–"}
         '<ul>' +
         '<li>효력 상실일부터 <strong>3개월</strong>이 지나야 재신청할 수 있습니다(기각 후 1년 제한과 다름).</li>' +
         '<li>커뮤니티에서 말하는 “개인워크 폐지”는 실효(효력 상실)로 해석합니다. 진행 중인데 새로 재신청하면 중복·반려 위험이 있어 상담 후 진행하세요.</li>' +
-        '<li>과반 이상 채권자가 남아 있는지 등 재신청 유리 여부는 <strong>1600-5500</strong> 상담으로 확인하세요.</li>' +
+        '<li>과반 이상 채권자가 남아 있는지 등 재신청 유리 여부는 <strong>1375</strong> 상담으로 확인하세요.</li>' +
         '</ul>'));
       cards.push(rcard(tag('주의', 'amber'), '원래 채무가 되살아난 상태',
-        '<p>실효되면 합의 전 채무로 돌아가 추심·압류가 다시 진행될 수 있습니다. 추심·압류 대응은 <strong>압류·세금·건보</strong> 탭에서 확인하세요. 소득·재산이 달라졌다면 재조정(상환유예 등)을 상담하세요.</p>'));
+        '<p>실효되면 합의 전 채무로 돌아가 추심·압류가 다시 진행될 수 있습니다. 추심·압류 대응은 <strong>② 압류·세금</strong> 탭에서 확인하세요. 소득·재산이 달라졌다면 재조정(상환유예 등)을 상담하세요.</p>'));
       cards.push(rcard(tag('대안', 'neutral'), '법원 개인회생·개인파산',
         '<p>고정소득이 있어도 소득 대비 채무가 과도하면 개인회생(총채무 25억 원 이하), 소득활동이 어렵고 재산을 모두 처분해도 과도하면 개인파산·면책을 검토합니다. 대한법률구조공단 <strong>132</strong>·관할 법원 상담.</p>',
         '결정: 법원'));
@@ -1104,8 +1104,8 @@ details.sub[open]>summary::after{content:"–"}
       sum.eyebrow = '효력 상실(실효) 후';
       sum.headline = '효력 상실 후예요 —<br>3개월 뒤 재신청할 수 있어요';
       sum.sub = '실효되면 합의 전 채무로 돌아갑니다. 재신청 가능 여부는 신용회복위원회 상담으로 확인하세요.';
-      sum.action = '1600-5500에 전화해 재신청 가능 시점과 남은 채권자를 확인하세요.';
-      sum.tel = '1600-5500';
+      sum.action = '1375에 전화해 재신청 가능 시점과 남은 채권자를 확인하세요.';
+      sum.tel = '1375';
       sum.points = [
         '효력 상실일부터 <strong>3개월</strong>이 지나야 재신청할 수 있습니다(기각 후 1년 제한과 다름)',
         '실효되면 합의 전 채무로 돌아가 추심·압류가 다시 진행될 수 있습니다',
@@ -1113,7 +1113,7 @@ details.sub[open]>summary::after{content:"–"}
       ];
       sum.checks = [
         '진행 중인 사안이라면 새로 재신청하지 말고 사이버상담 “나의 지원정보”에서 단계 확인',
-        '과반 이상 채권자가 남아 있는지 1600-5500 상담으로 확인',
+        '과반 이상 채권자가 남아 있는지 1375 상담으로 확인',
         '추심·압류 대응은 ② 압류·세금 탭에서 확인'
       ];
       sum.caution = A_CAUTION_AGENCY;
@@ -1124,7 +1124,7 @@ details.sub[open]>summary::after{content:"–"}
         '<ul>' +
         '<li><strong>개인회생</strong>: 고정소득은 있으나 소득 대비 채무가 과도. 총채무 25억 원 이하(무담보 10억·담보 15억 원). 법원 결정으로 채권자 동의 구조가 아닙니다.</li>' +
         '<li><strong>개인파산·면책</strong>: 소득활동이 어렵고 재산을 모두 처분해도 채무가 과도. 법원 결정.</li>' +
-        '<li><strong>신용회복위원회 채무조정 병행</strong>: 가능 여부와 시점은 상담 필요. 소송·분쟁 중이면 배제 사유가 될 수 있습니다(1600-5500).</li>' +
+        '<li><strong>신용회복위원회 채무조정 병행</strong>: 가능 여부와 시점은 상담 필요. 소송·분쟁 중이면 배제 사유가 될 수 있습니다(1375).</li>' +
         '</ul>', '결정: 법원'));
       cards.push(rcard(tag('확인 필요', 'amber'), '지급명령을 받았다면 2주 기한부터',
         '<p>지급명령 정본의 송달일은 문자·카톡 수신일이 아니라 <strong>법원 사건조회(전자소송·나의사건검색)</strong>의 공식 송달일로 확인합니다. 송달일부터 2주(불변기간) 안에 이의신청을 검토하세요(민사소송법 제470조, 132 상담).</p>'));
@@ -1141,7 +1141,7 @@ details.sub[open]>summary::after{content:"–"}
       ];
       sum.checks = [
         '지급명령 송달일은 문자·카톡 수신일이 아니라 법원 사건조회(전자소송·나의사건검색)의 공식 송달일',
-        '신용회복위원회 채무조정 병행 가능 여부와 시점은 1600-5500 상담',
+        '신용회복위원회 채무조정 병행 가능 여부와 시점은 1375 상담',
         '소송·분쟁 중이면 신청 배제 사유가 될 수 있음'
       ];
       sum.caution = A_CAUTION_AGENCY;
@@ -1182,7 +1182,7 @@ details.sub[open]>summary::after{content:"–"}
           '<ul>' +
           '<li><strong>조회처</strong>: 한국신용정보원 ‘내 신용정보’ · 금융감독원 파인 · 대출 약정서·독촉장·통지서에서 채권자별 원금과 연체 시작일을 확인하세요.</li>' +
           '<li>연체 기간별 검토 제도: 연체 없음·1~30일 신속채무조정 / 31~89일 사전채무조정 / 90일 이상 개인워크아웃 / 7년 이상(2018-06-19 이전 발생)·5천만 원 이하 무담보 새도약기금.</li>' +
-          '<li>금액을 모르면 서민금융콜센터 1397·신용회복위원회 1600-5500에 상담하세요.</li>' +
+          '<li>금액을 모르면 서민금융콜센터 1397·신용회복위원회 1375에 상담하세요.</li>' +
           '</ul>', '결정: 신용회복위원회 심의위원회·채권금융회사 동의'));
         sum.headline = '연체 일수를 먼저<br>확인해 보세요';
         sum.sub = '연체 일수에 따라 검토할 제도가 달라집니다. 조회하는 곳부터 알려드려요.';
@@ -1197,7 +1197,7 @@ details.sub[open]>summary::after{content:"–"}
         sum.checks = [
           '한국신용정보원 ‘내 신용정보’·금융감독원 파인에서 연체 정보 확인',
           '대출 약정서·독촉장·통지서에서 채권자별 원금과 연체 시작일 확인',
-          '금액을 모르면 1397 또는 1600-5500 상담'
+          '금액을 모르면 1397 또는 1375 상담'
         ];
       } else {
         if (days === '0') {
@@ -1208,8 +1208,8 @@ details.sub[open]>summary::after{content:"–"}
             '</ul>', decision));
           sum.headline = '신속채무조정을<br>확인해 보세요';
           sum.sub = '연체가 없어도 최근 6개월 안에 실업·무급휴직·폐업·질병·신용평점 하위군·재난 등이 있었다면 검토해 볼 수 있습니다.';
-          sum.action = '신용회복위원회 1600-5500에 전화해 예외 사유에 해당하는지 확인하세요.';
-          sum.tel = '1600-5500';
+          sum.action = '신용회복위원회 1375에 전화해 예외 사유에 해당하는지 확인하세요.';
+          sum.tel = '1375';
           sum.points = [
             '연체가 없거나 30일 이하일 때, 최근 6개월 안에 실업·무급휴직·폐업, 질병, 신용평점 하위군, 재난 등이 있었다면 검토 가능',
             '연체이자 감면, 약정이자율 30~50% 인하, 분할 상환(최장 10년)',
@@ -1225,8 +1225,8 @@ details.sub[open]>summary::after{content:"–"}
             '</ul>', decision));
           sum.headline = '신속채무조정을<br>확인해 보세요';
           sum.sub = '연체 1~30일 구간은 신속채무조정 검토 구간입니다. 결정은 신용회복위원회입니다.';
-          sum.action = '신용회복위원회 1600-5500에 전화해 연체 일수와 신청 가능 여부를 확인하세요.';
-          sum.tel = '1600-5500';
+          sum.action = '신용회복위원회 1375에 전화해 연체 일수와 신청 가능 여부를 확인하세요.';
+          sum.tel = '1375';
           sum.points = [
             '<strong>대상 구간</strong>: 연체 1~30일',
             '연체이자 감면, 약정이자율 30~50% 인하, 분할 최장 10년',
@@ -1242,8 +1242,8 @@ details.sub[open]>summary::after{content:"–"}
             '</ul>', decision));
           sum.headline = '사전채무조정(프리워크아웃)을<br>먼저 확인해 보세요';
           sum.sub = '연체 31~89일 구간은 사전채무조정(프리워크아웃) 검토 구간입니다. 결정은 신용회복위원회입니다.';
-          sum.action = '신용회복위원회 1600-5500에 전화해 내 연체 일수와 신청 가능 여부를 확인하세요.';
-          sum.tel = '1600-5500';
+          sum.action = '신용회복위원회 1375에 전화해 내 연체 일수와 신청 가능 여부를 확인하세요.';
+          sum.tel = '1375';
           sum.points = [
             '<strong>대상 구간</strong>: 연체 31~89일',
             '연체이자 감면, 약정이자율 30~70% 인하, 분할 최장 10년',
@@ -1261,8 +1261,8 @@ details.sub[open]>summary::after{content:"–"}
           sum.sub = days === '7y'
             ? '연체 90일 이상이면 개인워크아웃(채무조정) 검토 구간입니다. 7년 이상 장기연체라면 새도약기금 해당 여부도 함께 확인하세요.'
             : '연체 90일 이상이면 개인워크아웃(채무조정) 검토 구간입니다. 결정은 신용회복위원회입니다.';
-          sum.action = '신용회복위원회 1600-5500에 전화해 채무조정 가능 여부를 확인하세요.';
-          sum.tel = '1600-5500';
+          sum.action = '신용회복위원회 1375에 전화해 채무조정 가능 여부를 확인하세요.';
+          sum.tel = '1375';
           sum.points = [
             '<strong>대상 구간</strong>: 연체 90일 이상',
             '연체이자·이자 감면, 원금 감면(미상각 최대 30%, 상각 20~70%) — 상환기간·감면율은 공식 창구에서 확인',
@@ -1291,7 +1291,7 @@ details.sub[open]>summary::after{content:"–"}
             '7년 이상 연체(2018-06-19 이전 연체 발생)인지 확인',
             '금융회사별 원금 합산 5천만 원 이하 개인(개인사업자 포함) 무담보 채권인지 확인',
             '실효 채권까지 확대된 바는 없음 — 매입 여부는 newleap.or.kr·1660-0705에서 확인',
-            '대상이 아니면 개인워크아웃(채무조정)을 신용회복위원회 1600-5500에 상담'
+            '대상이 아니면 개인워크아웃(채무조정)을 신용회복위원회 1375에 상담'
           ];
         }
 
@@ -1325,7 +1325,7 @@ details.sub[open]>summary::after{content:"–"}
           '<li>최근 6개월 신규채무 원금이 원금총액의 30% 미만</li>' +
           '<li>협약 외 채무 원금이 원금총액의 20% 미만</li>' +
           '<li>효력 상실 후 3개월·기각 후 1년이 지났는지, 소송·분쟁·재산 도피·부도정보 해당 여부</li>' +
-          '<li>하나라도 걸리면 “상담으로 예외 가능 여부 확인”이 필요합니다 — 1600-5500.</li>' +
+          '<li>하나라도 걸리면 “상담으로 예외 가능 여부 확인”이 필요합니다 — 1375.</li>' +
           '</ul>'));
         cards.push(rcard(tag('주의', 'amber'), '신청 비용·유료 대행 주의',
           '<ul>' +
@@ -1387,8 +1387,8 @@ details.sub[open]>summary::after{content:"–"}
     ['대한법률구조공단', '132'],
     ['국세청(홈택스)', '126'],
     ['국민건강보험공단', '1577-1000'],
-    ['복지로(주민센터)', '129'],
-    ['신용회복위원회', '1600-5500'],
+    ['보건복지상담센터(주민센터)', '129'],
+    ['신용회복위원회', '1375'],
     ['금융감독원(사칭·스미싱 신고)', '1332']
   ];
 
@@ -1479,7 +1479,7 @@ details.sub[open]>summary::after{content:"–"}
         '생계비계좌와 일반 예금이 각각 250만 원씩 보호되는 것은 아닙니다(1인 1계좌, 중복 보호 불가)'
       ];
       sum.extras = [{name:'국세청(홈택스) — 국세 압류', sub:'국세 → 세무서 징세과', tel:'126', label:'126'},
-        {name:'신용회복위원회 — 채무조정·압류 해제 상담', sub:'협약 금융회사 급여압류 해제 절차', tel:'1600-5500', label:'1600-5500'}];
+        {name:'신용회복위원회 — 채무조정·압류 해제 상담', sub:'협약 금융회사 급여압류 해제 절차', tel:'1375', label:'1375'}];
 
     } else if (focus === 'wage') {
       sum.eyebrow = '급여·환급금 압류';
@@ -1494,7 +1494,7 @@ details.sub[open]>summary::after{content:"–"}
         '국세 환급금은 체납 국세가 있으면 체납처분으로 압류·충당될 수 있습니다',
         '신복위 채무조정 합의 후에는 협약 금융회사의 급여압류 해제 절차가 있습니다(전부명령 등 예외) — 상담할 때 급여압류 사실을 꼭 알리세요'
       ];
-      sum.extras = [{name:'신용회복위원회 — 채무조정·급여압류 해제 상담', sub:'협약 금융회사 해제 절차', tel:'1600-5500', label:'1600-5500'}];
+      sum.extras = [{name:'신용회복위원회 — 채무조정·급여압류 해제 상담', sub:'협약 금융회사 해제 절차', tel:'1375', label:'1375'}];
 
     } else if (focus === 'order') {
       cards.push(rcard(tag('지급명령', 'amber'), '지급명령 — 송달일부터 2주 안에 이의신청',
@@ -1514,7 +1514,7 @@ details.sub[open]>summary::after{content:"–"}
         '이의신청 기간은 송달일부터 2주(불변기간, 민사소송법 제470조)',
         '이의신청 시 지급명령은 효력을 잃고 본안 소송으로 진행합니다(제472조②)'
       ];
-      sum.extras = [{name:'신용회복위원회 — 채무조정 상담', sub:'소송·분쟁 중이면 배제 사유가 될 수 있음', tel:'1600-5500', label:'1600-5500'}];
+      sum.extras = [{name:'신용회복위원회 — 채무조정 상담', sub:'소송·분쟁 중이면 배제 사유가 될 수 있음', tel:'1375', label:'1375'}];
 
     } else if (focus === 'taxdebt') {
       cards.push(rcard(tag('세금 체납', 'neutral'), '국세·지방세 체납 — 세목·금액 확인부터',
@@ -1609,7 +1609,7 @@ details.sub[open]>summary::after{content:"–"}
           '<li>은행 앱·지점에서 압류기관, 사건번호, 금액, 압류일을 확인하세요.</li>' +
           '<li>민사 압류는 법원 절차입니다. <strong>압류금지채권 범위변경 신청</strong>으로 보호 범위를 다투어 볼 수 있습니다 — 대한법률구조공단 132 상담.</li>' +
           '<li>채권자·추심사가 연락하면 근거를 확인하고, 요구한 금액을 그대로 보내기 전에 확인하세요.</li>' +
-          '<li>신용회복위원회 채무조정을 진행 중이면 급여압류 해제 절차를 상담하세요(1600-5500).</li>' +
+          '<li>신용회복위원회 채무조정을 진행 중이면 급여압류 해제 절차를 상담하세요(1375).</li>' +
           '</ul>', '결정: 법원·채권자'));
         sum.eyebrow = '민사 압류';
         sum.headline = '민사 압류 —<br>압류기관·사건번호부터 확인';
@@ -1781,7 +1781,7 @@ details.sub[open]>summary::after{content:"–"}
       '<div class="tel-row"><span>지방세 → 구청 세무과</span><span class="num plain">구청 문의</span></div>' +
       '<a class="tel-row" href="tel:132"><span>민사 → 법원·채권자</span><span class="num">132</span></a>' +
       '<a class="tel-row" href="tel:1577-1000"><span>건강보험 → 공단</span><span class="num">1577-1000</span></a>' +
-      '<a class="tel-row" href="tel:1600-5500"><span>채무조정 → 신용회복위원회</span><span class="num">1600-5500</span></a>' +
+      '<a class="tel-row" href="tel:1375"><span>채무조정 → 신용회복위원회</span><span class="num">1375</span></a>' +
       '</section>';
 
     var safeCard = '<section class="card"><h3 class="k">생활비 통장 — 생계비계좌</h3>' +
@@ -1974,7 +1974,7 @@ details.sub[open]>summary::after{content:"–"}
 
     var notice = '<div class="notice-box">' +
       '<span class="nb-title">모의 계산 한계</span>' +
-      '<span>가구특성별 지출비용, 실제 재산 조사 결과, 부채·기본재산 공제 변동, 자동차·금융재산 특례, 보장기관 확인소득, 부양의무자 기준은 반영하지 못했습니다. 합격·탈락을 판단하는 계산이 아니며, 결과는 기준 이내·초과(모의)입니다. 실제 적용은 주민센터·보장기관(복지로 129)에서 확인하세요.</span>' +
+      '<span>가구특성별 지출비용, 실제 재산 조사 결과, 부채·기본재산 공제 변동, 자동차·금융재산 특례, 보장기관 확인소득, 부양의무자 기준은 반영하지 못했습니다. 합격·탈락을 판단하는 계산이 아니며, 결과는 기준 이내·초과(모의)입니다. 실제 적용은 주민센터·보장기관(보건복지상담센터 129)에서 확인하세요.</span>' +
       '<span>' + stdYearNote + '</span>' +
       (AFTER_2027 ? '' : '<span>2026-12-31까지 접수·결정되면 2026년 기준, 2027-01-01 이후 신청·결정분부터 2027년 기준이 적용됩니다. 12월에는 두 기준을 함께 확인하세요.</span>') +
       '<span>월급 상한(모의)은 지금 입력한 기타 소득·재산 환산액을 그대로 두고, 소득인정액이 선정기준액과 같아지는 최대 세전 월급을 계산한 값입니다. 재산·다른 소득이 0원이면 “재산·다른 소득 0원 가정”으로 표시합니다.</span>' +
@@ -1983,7 +1983,7 @@ details.sub[open]>summary::after{content:"–"}
     var detail = '<details class="more"><summary>자세한 내용 — 계산 내역·한계·기준 출처</summary><div class="more-body">' +
       breakdown + notice +
       contactsBox('공식 확인 창구', [
-        ['복지로 상담(주민센터)', '129'],
+        ['보건복지상담센터(주민센터)', '129'],
         ['국세청(근로장려금·자녀장려금)', '126'],
         ['국민건강보험공단', '1577-1000']
       ]) +
