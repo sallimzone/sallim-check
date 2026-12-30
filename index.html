@@ -277,21 +277,28 @@ details.sub[open]>summary::after{content:"–"}
 .foot .fixed{background:#eef2f8;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55}
 .foot .meta{font-size:14px;color:#4b5768;line-height:1.5}
 
-/* result actions: copy · share · print */
+/* result save card v2: copy · share · print — 3 buttons unified light blue */
+.actions-card{
+  background:#f6f9fd;border:1px solid #d4dfee;border-radius:14px;padding:12px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.actions-card .ac-title{font-size:14px;font-weight:700;line-height:1.3;color:#1f3859;letter-spacing:-.01em;padding:0 2px}
 .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .act-btn{
-  min-height:48px;display:flex;align-items:center;justify-content:center;
-  padding:8px 3px;border:2px solid #c3ccd8;border-radius:12px;background:#fff;
-  font-size:14px;font-weight:800;line-height:1.25;color:#17365f;cursor:pointer;
-  white-space:nowrap;letter-spacing:-.02em;
+  min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  padding:8px 2px;border:1px solid #b7cef5;border-radius:11px;background:#dce8ff;
+  font-size:13px;font-weight:800;line-height:1.2;color:#17458e;cursor:pointer;
+  white-space:nowrap;letter-spacing:-.03em;
+  transition:background-color .12s ease,border-color .12s ease,color .12s ease;
 }
-.act-btn:active{background:#eef2f8}
+.act-btn svg{width:18px;height:18px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.act-btn:active{background:#c9dcff;border-color:#9fbdee}
 .act-btn:focus-visible{outline:2px solid #17365f;outline-offset:2px}
-.act-btn.is-done{border-color:#1d4f91;background:#e6eefb;color:#1d4f91}
-.act-msg{grid-column:1 / -1;font-size:14px;line-height:1.45;color:#4b5768}
+.act-btn.is-done{background:#17458e;border-color:#17458e;color:#fff}
+.act-msg{grid-column:1 / -1;font-size:14px;line-height:1.45;color:#1f3859;text-align:center}
 .act-msg:empty{display:none}
 @media (max-width:360px){
-  .act-btn{font-size:12.5px;letter-spacing:-.03em;padding:8px 1px}
+  .act-btn{font-size:12px;letter-spacing:-.04em;padding:8px 1px}
 }
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
@@ -354,6 +361,7 @@ details.sub[open]>summary::after{content:"–"}
   .site-sub,.privacy{font-size:9.5pt}
   .tabbar,
   .panel > .urgent,.panel > .q-title,.panel > .field,.panel > .card,.panel > .safe-note,.panel > details,.panel > .actions,
+  .result > .actions-card,
   .result details{display:none !important}
   .main{padding:0;display:block}
   .panel{display:none}
@@ -464,13 +472,6 @@ details.sub[open]>summary::after{content:"–"}
     <p class="safe-note">이름·주민번호·계좌는 묻지 않습니다.</p>
 
     <section class="result" id="result-a" aria-live="polite"></section>
-
-    <div class="actions" data-tab="a" role="group" aria-label="결과 내보내기">
-      <button type="button" class="act-btn" data-act="copy">내 결과 복사</button>
-      <button type="button" class="act-btn" data-act="share">공유하기</button>
-      <button type="button" class="act-btn" data-act="print">인쇄 / PDF 저장</button>
-      <p class="act-msg" aria-live="polite"></p>
-    </div>
 
     <details class="more refs" id="a-refs">
       <summary>참고표 — 제도별 기준·소액대출 한도·기한</summary>
@@ -625,13 +626,6 @@ details.sub[open]>summary::after{content:"–"}
     </details>
 
     <section class="result" id="result-b" aria-live="polite"></section>
-
-    <div class="actions" data-tab="b" role="group" aria-label="결과 내보내기">
-      <button type="button" class="act-btn" data-act="copy">내 결과 복사</button>
-      <button type="button" class="act-btn" data-act="share">공유하기</button>
-      <button type="button" class="act-btn" data-act="print">인쇄 / PDF 저장</button>
-      <p class="act-msg" aria-live="polite"></p>
-    </div>
 
     <details class="more refs" id="b-refs">
       <summary>참고표 — 소멸특례 7요건·상황별 첫 행동·압류방지 통장</summary>
@@ -821,13 +815,6 @@ details.sub[open]>summary::after{content:"–"}
     <p class="safe-note">이름·주민번호·계좌는 묻지 않습니다.</p>
 
     <section class="result" id="result-c" aria-live="polite"></section>
-
-    <div class="actions" data-tab="c" role="group" aria-label="결과 내보내기">
-      <button type="button" class="act-btn" data-act="copy">내 결과 복사</button>
-      <button type="button" class="act-btn" data-act="share">공유하기</button>
-      <button type="button" class="act-btn" data-act="print">인쇄 / PDF 저장</button>
-      <p class="act-msg" aria-live="polite"></p>
-    </div>
 
     <details class="more refs" id="c-refs">
       <summary>참고표 — 2026·2027년 급여별 선정기준·부양의무자·신고 안내</summary>
@@ -1065,6 +1052,22 @@ details.sub[open]>summary::after{content:"–"}
       '<div class="rcards">' + cards.join('') + '</div>' +
       contactsBox(contactsTitle, contacts) +
       '</div></details>';
+  }
+  /* 결과 보관 카드 v2 — 3버튼 동일 연한 파랑 · 아이콘 위/글자 아래, details.more 바로 위에 배치 */
+  var ACT_ICONS = {
+    copy: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>',
+    print: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>'
+  };
+  function actionsCard(tab){
+    return '<div class="actions-card">' +
+      '<p class="ac-title">이 결과 보관하기</p>' +
+      '<div class="actions" data-tab="' + tab + '" role="group" aria-label="결과 내보내기">' +
+      '<button type="button" class="act-btn" data-act="copy" aria-label="내 결과 복사">' + ACT_ICONS.copy + '<span class="act-label">내 결과 복사</span></button>' +
+      '<button type="button" class="act-btn" data-act="share" aria-label="공유하기">' + ACT_ICONS.share + '<span class="act-label">공유하기</span></button>' +
+      '<button type="button" class="act-btn" data-act="print" aria-label="인쇄 / PDF 저장">' + ACT_ICONS.print + '<span class="act-label">인쇄 / PDF 저장</span></button>' +
+      '<p class="act-msg" aria-live="polite"></p>' +
+      '</div></div>';
   }
 
   /* ---------- TAB A ---------- */
@@ -1435,7 +1438,7 @@ details.sub[open]>summary::after{content:"–"}
     var sumEl = document.getElementById('a-cond-sum');
     if (sumEl) sumEl.textContent = A_AMOUNT_LABEL[v.amount] + ' · ' + A_INCOME_LABEL[v.income] + ' · ' + A_BIZ_LABEL[v.biz] + ' · ' + A_STATUS_LABEL[v.status];
     if (!v.days && v.status === 'before') {
-      document.getElementById('result-a').innerHTML = '<section class="card"><p>위에서 연체 기간을 고르면 지금 할 일을 알려드려요. 모르면 “잘 모르겠어요”를 누르세요.</p></section>';
+      document.getElementById('result-a').innerHTML = '<section class="card"><p>위에서 연체 기간을 고르면 지금 할 일을 알려드려요. 모르면 “잘 모르겠어요”를 누르세요.</p></section>' + actionsCard('a');
       return;
     }
     var r = buildA(v);
@@ -1445,6 +1448,7 @@ details.sub[open]>summary::after{content:"–"}
       '<section class="card"><h3 class="k">이런 내용이에요</h3>' + listHtml(r.points) + '</section>' +
       (r.checks && r.checks.length ? '<section class="card"><h3 class="k">전화 전에 확인할 것</h3>' + listHtml(r.checks) + '</section>' : '') +
       (r.extras && r.extras.length ? extrasCard(r.extras) : '') +
+      actionsCard('a') +
       detailMore(r.cards, '공식 상담 창구', A_CONTACTS) +
       (r.caution ? '<section class="caution"><h3>주의</h3><p>' + r.caution + '</p></section>' : '');
     document.getElementById('result-a').innerHTML = html;
@@ -1886,6 +1890,7 @@ details.sub[open]>summary::after{content:"–"}
       safeCard +
       healthCard +
       (r.extras && r.extras.length ? extrasCard(r.extras) : '') +
+      actionsCard('b') +
       detailMore(r.cards, '공식 상담 창구', B_CONTACTS) +
       (r.caution ? '<section class="caution"><h3>주의</h3><p>' + r.caution + '</p></section>' : '');
     document.getElementById('result-b').innerHTML = html;
@@ -2077,6 +2082,7 @@ details.sub[open]>summary::after{content:"–"}
       cmpHtml +
       nextHtml +
       reportCard +
+      actionsCard('c') +
       detail;
     document.getElementById('result-c').innerHTML = html;
   }
@@ -2322,11 +2328,12 @@ details.sub[open]>summary::after{content:"–"}
       if (msg) msgEl._actTimer = setTimeout(function(){ msgEl.textContent = ''; }, 2400);
     }
     if (btn && btnLabel) {
-      btn.textContent = btnLabel;
+      var lbl = btn.querySelector('.act-label');
+      if (lbl) lbl.textContent = btnLabel; else btn.textContent = btnLabel;
       btn.classList.add('is-done');
       clearTimeout(btn._actTimer);
       btn._actTimer = setTimeout(function(){
-        btn.textContent = ACT_LABEL[act];
+        if (lbl) lbl.textContent = ACT_LABEL[act]; else btn.textContent = ACT_LABEL[act];
         btn.classList.remove('is-done');
       }, 2000);
     }
