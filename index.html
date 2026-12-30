@@ -277,6 +277,23 @@ details.sub[open]>summary::after{content:"–"}
 .foot .fixed{background:#eef2f8;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55}
 .foot .meta{font-size:14px;color:#4b5768;line-height:1.5}
 
+/* result actions: copy · share · print */
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.act-btn{
+  min-height:48px;display:flex;align-items:center;justify-content:center;
+  padding:8px 3px;border:2px solid #c3ccd8;border-radius:12px;background:#fff;
+  font-size:14px;font-weight:800;line-height:1.25;color:#17365f;cursor:pointer;
+  white-space:nowrap;letter-spacing:-.02em;
+}
+.act-btn:active{background:#eef2f8}
+.act-btn:focus-visible{outline:2px solid #17365f;outline-offset:2px}
+.act-btn.is-done{border-color:#1d4f91;background:#e6eefb;color:#1d4f91}
+.act-msg{grid-column:1 / -1;font-size:14px;line-height:1.45;color:#4b5768}
+.act-msg:empty{display:none}
+@media (max-width:360px){
+  .act-btn{font-size:12.5px;letter-spacing:-.03em;padding:8px 1px}
+}
+
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 @media (max-width:350px){
   .q-title{font-size:20px}
@@ -322,6 +339,44 @@ details.sub[open]>summary::after{content:"–"}
   .site-head,.main,.foot{position:relative;z-index:1;max-width:480px;margin-left:auto;margin-right:auto}
   .tabbar{max-width:480px;margin-left:auto;margin-right:auto}
   .site-head{background:transparent}
+}
+
+/* 인쇄·PDF 저장: 입력 화면은 숨기고 결과·공식 연락처·참고 안내 위주로 */
+@media print{
+  @page{margin:12mm}
+  html,body{background:#fff}
+  body{padding:0;font-size:11pt;line-height:1.5}
+  body::before{display:none}
+  .site-head,.main,.foot{max-width:100%;margin-left:0;margin-right:0}
+  .site-head{border-bottom:0}
+  .site-head .inner{max-width:none;margin:0;padding:0 0 6px}
+  .site-title{font-size:16pt}
+  .site-sub,.privacy{font-size:9.5pt}
+  .tabbar,
+  .panel > .urgent,.panel > .q-title,.panel > .field,.panel > .card,.panel > .safe-note,.panel > details,.panel > .actions,
+  .result details{display:none !important}
+  .main{padding:0;display:block}
+  .panel{display:none}
+  .panel.active{display:block}
+  .result{display:block}
+  .result > *{margin:0 0 8px;break-inside:avoid;page-break-inside:avoid}
+  .conclusion{background:#fff;color:#17202b;border:2px solid #17365f;border-radius:8px;padding:10px 12px}
+  .conclusion .eyebrow,.conclusion .sub{color:#3c4757}
+  .conclusion h2{font-size:16pt}
+  .card,.expect,.nextyear,.caution,.notice-box,.breakdown{background:#fff;border:1px solid #7b8798;border-radius:8px}
+  .nextyear{border-style:solid}
+  .card,.expect,.caution{padding:10px 12px}
+  .expect .big-amt{color:#17365f}
+  .telbig,.tel-outline{background:#fff;color:#17365f;border:1.5px solid #17365f}
+  .tel-row,a.tel-row,div.tel-row{border-bottom:1px solid #c3ccd8}
+  .tag{border:1px solid currentColor;background:#fff}
+  .mini-warn{background:#fff;border:1px solid #a34100;color:#8a3700}
+  .tbl td,.tbl th,.cmp-tbl td,.cmp-tbl th{border-top:1px solid #c3ccd8}
+  .cmp-tbl th.col-on,.cmp-tbl td.col-on{background:#fff}
+  .benefit-row{border-top:1px solid #c3ccd8}
+  .foot{padding:0;margin-top:8px}
+  .foot .fixed{background:#fff;border:1px solid #7b8798;border-radius:8px}
+  .foot .meta{font-size:9pt;color:#4b5768}
 }
 </style>
 </head>
@@ -409,6 +464,13 @@ details.sub[open]>summary::after{content:"–"}
     <p class="safe-note">이름·주민번호·계좌는 묻지 않습니다.</p>
 
     <section class="result" id="result-a" aria-live="polite"></section>
+
+    <div class="actions" data-tab="a" role="group" aria-label="결과 내보내기">
+      <button type="button" class="act-btn" data-act="copy">내 결과 복사</button>
+      <button type="button" class="act-btn" data-act="share">공유하기</button>
+      <button type="button" class="act-btn" data-act="print">인쇄 / PDF 저장</button>
+      <p class="act-msg" aria-live="polite"></p>
+    </div>
 
     <details class="more refs" id="a-refs">
       <summary>참고표 — 제도별 기준·소액대출 한도·기한</summary>
@@ -563,6 +625,13 @@ details.sub[open]>summary::after{content:"–"}
     </details>
 
     <section class="result" id="result-b" aria-live="polite"></section>
+
+    <div class="actions" data-tab="b" role="group" aria-label="결과 내보내기">
+      <button type="button" class="act-btn" data-act="copy">내 결과 복사</button>
+      <button type="button" class="act-btn" data-act="share">공유하기</button>
+      <button type="button" class="act-btn" data-act="print">인쇄 / PDF 저장</button>
+      <p class="act-msg" aria-live="polite"></p>
+    </div>
 
     <details class="more refs" id="b-refs">
       <summary>참고표 — 소멸특례 7요건·상황별 첫 행동·압류방지 통장</summary>
@@ -752,6 +821,13 @@ details.sub[open]>summary::after{content:"–"}
     <p class="safe-note">이름·주민번호·계좌는 묻지 않습니다.</p>
 
     <section class="result" id="result-c" aria-live="polite"></section>
+
+    <div class="actions" data-tab="c" role="group" aria-label="결과 내보내기">
+      <button type="button" class="act-btn" data-act="copy">내 결과 복사</button>
+      <button type="button" class="act-btn" data-act="share">공유하기</button>
+      <button type="button" class="act-btn" data-act="print">인쇄 / PDF 저장</button>
+      <p class="act-msg" aria-live="polite"></p>
+    </div>
 
     <details class="more refs" id="c-refs">
       <summary>참고표 — 2026·2027년 급여별 선정기준·부양의무자·신고 안내</summary>
@@ -2077,6 +2153,230 @@ details.sub[open]>summary::after{content:"–"}
     document.querySelector('input[name="c-year"][value="2026"]').closest('label').style.display = 'none';
   }
 
+  /* ---------- 결과 복사·공유·인쇄 ---------- */
+  var ACT_TITLE = '수급·압류·빚 한눈에 체크';
+  var ACT_SITE = 'https://sallimzone.github.io/sallim-check/';
+  var ACT_NOTE = '※ 참고용 셀프 점검이며 실제 적용 여부는 공식 기관에 확인하세요.';
+  var ACT_TAB = {c:'수급·월급', b:'압류·세금', a:'빚 조정'};
+  var ACT_LABEL = {copy:'내 결과 복사', share:'공유하기', print:'인쇄 / PDF 저장'};
+  var ACT_TEL_NAME = {
+    '129':'보건복지상담센터 129',
+    '126':'국세청 126',
+    '1375':'신용회복위원회 1375',
+    '132':'대한법률구조공단 132',
+    '1397':'서민금융콜센터 1397',
+    '1577-1000':'국민건강보험공단 1577-1000',
+    '1660-1378':'새출발기금 1660-1378',
+    '1660-0705':'새도약기금 1660-0705',
+    '1332':'금융감독원 1332'
+  };
+
+  function actClean(s){ return String(s == null ? '' : s).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function actText(el){
+    if (!el) return '';
+    var c = el.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('br'), function(b){
+      b.parentNode.replaceChild(document.createTextNode(' '), b);
+    });
+    return actClean(c.textContent);
+  }
+  function actAll(scope, sel){ return scope ? Array.prototype.slice.call(scope.querySelectorAll(sel)) : []; }
+  function actDirect(scope, sel){
+    return actAll(scope, sel).filter(function(el){ return el.parentNode === scope; });
+  }
+  function actCardByTitle(res, prefix){
+    var hit = null;
+    actAll(res, '.card').forEach(function(c){
+      var k = c.querySelector('h3.k');
+      if (!hit && k && actClean(k.textContent).indexOf(prefix) === 0) hit = c;
+    });
+    return hit;
+  }
+  function actTelLine(res, fallback){
+    var a = res ? res.querySelector('a.telbig') : null;
+    var num = a && a.getAttribute('href') ? a.getAttribute('href').replace(/^tel:/, '') : '';
+    num = num || fallback || '';
+    return '상담 전화: ' + (ACT_TEL_NAME[num] || num);
+  }
+  function actChoice(name){
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    var lab = el && el.closest ? el.closest('label') : null;
+    var sp = lab ? lab.querySelector('span') : null;
+    return sp ? actText(sp) : '';
+  }
+  function actBenefitLine(row){
+    if (!row) return '';
+    var name = actText(row.querySelector('.br-name'));
+    var tagEl = row.querySelector('.br-top .tag');
+    var tagTxt = tagEl ? actClean(tagEl.textContent) : '';
+    var main = actText(row.querySelector('.br-main'));
+    var strong = row.querySelector('.br-limit strong');
+    var limit = strong ? ('월급 상한 ' + actText(strong)) : '월급 상한 없음';
+    return '· ' + name + ' — ' + tagTxt + ': ' + main + ' · ' + limit;
+  }
+
+  /* 현재 탭의 화면 결과를 일반 텍스트 요약으로 (6~12줄) */
+  function buildSummary(tab){
+    var res = document.getElementById('result-' + tab);
+    var lines = ['[' + ACT_TITLE + ' - ' + (ACT_TAB[tab] || '') + ']'];
+    if (!res) return lines.concat([ACT_NOTE, ACT_SITE]).join('\n');
+    var conf = res.querySelector('.conclusion');
+
+    if (tab === 'c') {
+      if (conf) {
+        var eyebrow = actText(conf.querySelector('.eyebrow'));
+        var h2c = actText(conf.querySelector('h2'));
+        var subC = actText(conf.querySelector('.sub'));
+        if (eyebrow) lines.push('선택 조건: ' + eyebrow);
+        if (h2c) lines.push('▶ ' + h2c);
+        if (subC) lines.push(subC);
+        var bCard = actCardByTitle(res, '급여별 기준 대비');
+        actDirect(bCard, '.benefit-row').slice(0, 2).forEach(function(row){
+          var ln = actBenefitLine(row);
+          if (ln) lines.push(ln);
+        });
+        var exp = res.querySelector('.expect');
+        var amt = exp ? actText(exp.querySelector('.big-amt')) : '';
+        if (amt) lines.push('· 생계급여 예상액(모의): ' + amt);
+        var rCard = actCardByTitle(res, '소득이 바뀌면');
+        var rp = rCard ? rCard.querySelector('p') : null;
+        if (rp) lines.push('지금 할 일: ' + actText(rp));
+        lines.push(actTelLine(res, '129'));
+      } else {
+        lines.push('월급·가구원 수를 입력하면 기준 이내인지 계산해 드려요.');
+        lines.push(actTelLine(res, '129'));
+      }
+    } else {
+      var cond = [];
+      if (tab === 'a') {
+        var days = val('a-days');
+        if (days) cond.push('연체 ' + A_DAYS_LABEL[days]);
+        var asum = document.getElementById('a-cond-sum');
+        if (asum && actClean(asum.textContent)) cond.push(actClean(asum.textContent));
+      } else {
+        var bf = actChoice('b-focus');
+        if (bf) cond.push(bf);
+        var bsum = document.getElementById('b-cond-sum');
+        if (bsum && actClean(bsum.textContent)) cond.push(actClean(bsum.textContent));
+      }
+      if (cond.length) lines.push('선택 조건: ' + cond.join(' · '));
+      if (conf) {
+        var h2 = actText(conf.querySelector('h2'));
+        var sub = actText(conf.querySelector('.sub'));
+        if (h2) lines.push('▶ ' + h2);
+        if (sub) lines.push(sub);
+        var actP = res.querySelector('.card.action p');
+        if (actP) lines.push('지금 할 일: ' + actText(actP));
+        var ptsCard = actCardByTitle(res, '이런 내용이에요');
+        var ptsUl = ptsCard ? actDirect(ptsCard, 'ul.list')[0] : null;
+        (ptsUl ? actDirect(ptsUl, 'li') : []).slice(0, 3).forEach(function(li){
+          var t = actText(li);
+          if (t) lines.push('· ' + t);
+        });
+        lines.push(actTelLine(res, tab === 'a' ? '1375' : '129'));
+      } else {
+        var ph = res.querySelector('.card p');
+        if (ph) lines.push(actText(ph));
+        lines.push(actTelLine(res, tab === 'a' ? '1375' : '129'));
+      }
+    }
+    lines.push(ACT_NOTE);
+    lines.push(ACT_SITE);
+    return lines.join('\n');
+  }
+
+  /* 클립보드 복사: Clipboard API → 실패 시 textarea + execCommand 폴백 */
+  function copySummaryText(text, done){
+    function fallback(){
+      var ok = false;
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.left = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      try {
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        ok = document.execCommand('copy');
+      } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function actFeedback(actionsEl, act, msg, btnLabel){
+    var btn = actionsEl.querySelector('.act-btn[data-act="' + act + '"]');
+    var msgEl = actionsEl.querySelector('.act-msg');
+    if (msgEl) {
+      msgEl.textContent = msg || '';
+      clearTimeout(msgEl._actTimer);
+      if (msg) msgEl._actTimer = setTimeout(function(){ msgEl.textContent = ''; }, 2400);
+    }
+    if (btn && btnLabel) {
+      btn.textContent = btnLabel;
+      btn.classList.add('is-done');
+      clearTimeout(btn._actTimer);
+      btn._actTimer = setTimeout(function(){
+        btn.textContent = ACT_LABEL[act];
+        btn.classList.remove('is-done');
+      }, 2000);
+    }
+  }
+
+  document.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('.act-btn') : null;
+    if (!btn) return;
+    var actionsEl = btn.closest('.actions');
+    if (!actionsEl) return;
+    var tab = actionsEl.getAttribute('data-tab');
+    var act = btn.getAttribute('data-act');
+    var text = buildSummary(tab);
+
+    if (act === 'print') {
+      window.print();
+      return;
+    }
+    if (act === 'copy') {
+      copySummaryText(text, function(ok){
+        if (ok) actFeedback(actionsEl, 'copy', '결과 요약을 복사했어요.', '복사됨');
+        else actFeedback(actionsEl, 'copy', '복사가 안 됐어요. 화면의 결과를 길게 눌러 복사해 주세요.', null);
+      });
+      return;
+    }
+    if (act === 'share') {
+      if (navigator.share) {
+        try {
+          navigator.share({title: ACT_TITLE, text: text}).then(function(){}, function(err){
+            if (err && err.name === 'AbortError') return;
+            copySummaryText(text, function(ok){
+              if (ok) actFeedback(actionsEl, 'share', '공유를 열 수 없어 대신 복사했어요.', null);
+              else actFeedback(actionsEl, 'share', '공유를 열 수 없어요.', null);
+            });
+          });
+        } catch (err) {
+          copySummaryText(text, function(ok){
+            if (ok) actFeedback(actionsEl, 'share', '공유를 열 수 없어 대신 복사했어요.', null);
+            else actFeedback(actionsEl, 'share', '공유를 열 수 없어요.', null);
+          });
+        }
+      } else {
+        copySummaryText(text, function(ok){
+          if (ok) actFeedback(actionsEl, 'share', '공유 미지원 → 복사됨', null);
+          else actFeedback(actionsEl, 'share', '이 브라우저는 공유를 지원하지 않아요.', null);
+        });
+      }
+    }
+  });
+
   /* 초기 렌더 */
   renderA();
   renderB();
@@ -2088,7 +2388,8 @@ details.sub[open]>summary::after{content:"–"}
     computeC: computeC,
     maxEarnFor: maxEarnFor,
     evalEarnWon: evalEarnWon,
-    manToWon: manToWon
+    manToWon: manToWon,
+    buildSummary: buildSummary
   };
 })();
 
